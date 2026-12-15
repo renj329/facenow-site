@@ -300,3 +300,55 @@ const live = document.querySelector('[data-live-demo]');
 if (live) bindLiveDemo(live);
 document.querySelectorAll('[data-case]').forEach(bindCase);
 
+function bindDeveloperExamples(section) {
+  const rows = section.querySelectorAll('.api-list details');
+  const playback = section.querySelector('.api-playback');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let video = section.querySelector('video');
+  let autoPlay = !reducedMotion.matches;
+  let visible = false;
+
+  function updateButton() {
+    playback.classList.toggle('playing', !video.paused);
+    playback.setAttribute('aria-label', video.paused ? 'Play preview' : 'Pause preview');
+  }
+
+  function updatePlayback() {
+    if (autoPlay && visible && !document.hidden) video.play().catch(updateButton);
+    else video.pause();
+    updateButton();
+  }
+
+  for (const clip of section.querySelectorAll('video')) {
+    clip.addEventListener('play', updateButton);
+    clip.addEventListener('pause', updateButton);
+  }
+  for (const row of rows) {
+    row.addEventListener('toggle', () => {
+      if (!row.open) return;
+      for (const other of rows) if (other !== row) other.open = false;
+      const next = document.getElementById(row.querySelector('summary').getAttribute('aria-controls'));
+      if (next === video) return;
+      video.pause();
+      video.hidden = true;
+      video = next;
+      video.hidden = false;
+      updatePlayback();
+    });
+  }
+  playback.addEventListener('click', () => {
+    autoPlay = video.paused;
+    updatePlayback();
+  });
+  reducedMotion.addEventListener('change', () => {
+    autoPlay = !reducedMotion.matches;
+    updatePlayback();
+  });
+  document.addEventListener('visibilitychange', updatePlayback);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updatePlayback();
+  }).observe(section.querySelector('.api-preview'));
+}
+
+bindDeveloperExamples(document.querySelector('.lp-api'));

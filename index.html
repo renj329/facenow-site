@@ -1546,15 +1546,37 @@ body:has(dialog[open]) { overflow: hidden; }
     <section class="lp-section lp-faq"><div class="lp-wrap lp-faq-layout"><div class="lp-faq-head"><h2>FAQ</h2></div><div class="lp-questions"><details><summary>How do I change my face on a video call?<span aria-hidden="true">+</span></summary><p>Choose a face in FaceNow, then select the FaceNow virtual camera in your calling app’s video settings.</p></details><details><summary>Is FaceNow a real-time face swap?<span aria-hidden="true">+</span></summary><p>Yes, and more. FaceNow changes your face, hair, outfit and body live, and the new look follows your expressions and movements.</p></details><details><summary>Do I need a 3D model or motion capture?<span aria-hidden="true">+</span></summary><p>No. One reference image is enough. FaceNow uses your camera to follow your expressions and movements.</p></details><details><summary>Which video call apps work with FaceNow?<span aria-hidden="true">+</span></summary><p>Any app that lets you choose a camera, including Zoom, Google Meet, WhatsApp and WeChat on desktop.</p></details><details><summary>Can I use my own image for the character?<span aria-hidden="true">+</span></summary><p>Yes. Upload any reference image you have permission to use, such as an original character or an anime-style illustration.</p></details><details><summary>Can I replace a face in a recorded video?<span aria-hidden="true">+</span></summary><p>FaceNow is built for live calls. To change a recorded clip, use Character Swap on the Xmax Platform.</p></details><details><summary>Can I preview the new look before others see it?<span aria-hidden="true">+</span></summary><p>Yes. Check the result in FaceNow before you switch the camera in your call.</p></details><details><summary>Why can’t I see FaceNow in my camera list?<span aria-hidden="true">+</span></summary><p>Make sure the virtual camera is running in FaceNow, then refresh the camera list or reopen the calling app.</p></details><details><summary>Which operating systems are supported?<span aria-hidden="true">+</span></summary><p>FaceNow has official downloads for Windows and macOS. It uses Xmax sign-in; the setup guide covers account and API key options.</p></details><details><summary>Is FaceNow free?<span aria-hidden="true">+</span></summary><p>FaceNow uses Xmax credits. Check the credits section in the app or the Xmax Platform for your balance and current pricing.</p></details></div></div></section>
     <section class="lp-section lp-related"><div class="lp-wrap"><h2>More Real-Time AI Video Effects</h2><div class="lp-card-grid"><a class="lp-card" href="features/character-swap/index.html"><img src="assets/swap.webp" alt="" width="320" height="180" loading="lazy"><div><h3>Character Swap</h3><span aria-hidden="true">↗</span></div></a><a class="lp-card" href="features/replace-video-background/index.html"><img src="assets/background.webp" alt="" width="320" height="180" loading="lazy"><div><h3>Replace Video Background</h3><span aria-hidden="true">↗</span></div></a><a class="lp-card" href="xlive/index.html"><img src="assets/xlive.webp" alt="" width="320" height="180" loading="lazy"><div><h3>XLive</h3><span aria-hidden="true">↗</span></div></a><a class="lp-card" href="features/restyle-video/index.html"><img src="assets/restyle.webp" alt="" width="320" height="180" loading="lazy"><div><h3>Restyle Video</h3><span aria-hidden="true">↗</span></div></a><a class="lp-card" href="features/motion-control/index.html"><img src="assets/motion.webp" alt="" width="320" height="180" loading="lazy"><div><h3>Motion Control</h3><span aria-hidden="true">↗</span></div></a></div><div class="lp-section-link"><a href="features/index.html" class="lp-text-link">View All Features</a></div></div></section>
     <section class="lp-final" id="download"><div class="lp-wrap"><h2>Try a New Face on Your Next Call</h2><div class="lp-actions"><a href="https://xmax.ai/facenow/FaceNow.exe?V=1.6.0" class="home-button home-button--primary">Download for Windows</a><a href="https://xmax.ai/facenow/FaceNow.dmg?V=1.3.0" class="home-button lp-secondary">Download for macOS</a></div></div></section>
-    <section class="lp-section lp-api" aria-labelledby="api-title"><div class="lp-wrap"><div class="lp-api-card">
-    <div class="lp-api-copy">
-      <span class="lp-eyebrow">For Developers</span>
-      <h2 id="api-title">Build a Face Swap Camera Like FaceNow</h2><p>FaceNow runs on the Xmax real-time video API. Build the same live face and character swap into your own video call, camera or social app.</p>
-      <ul class="lp-proof-points"><li>Real-time video in and out</li><li>One reference image per character</li><li>JavaScript SDK for web apps</li></ul>
-      <div class="lp-api-actions"><a href="https://platform.xmax.ai/" class="home-button home-button--primary">Get Your API Key →</a></div>
-    </div>
-    <div class="lp-api-cases"><figure><video muted playsinline preload="none" src="assets/social-on.webm" poster="assets/social-on.webp" aria-label="FaceNow in a social call" controls></video><figcaption>Character swap in a social call</figcaption></figure><figure><video muted playsinline preload="none" src="assets/work-on.webm" poster="assets/work-on.webp" aria-label="FaceNow in a work meeting" controls></video><figcaption>New look in a work meeting</figcaption></figure><figure><video muted playsinline preload="none" src="assets/intro.mp4" poster="assets/intro.jpeg" aria-label="FaceNow in a video call" controls></video><figcaption>FaceNow in a video call</figcaption></figure></div>
-  </div></div></section>
+    <section class="lp-section lp-api" id="developers" aria-labelledby="api-title">
+      <div class="lp-wrap">
+        <h2 id="api-title">Build a Face Swap Camera Like FaceNow</h2>
+        <div class="api-intro">
+          <p>FaceNow runs on the Xmax real-time video API. Build the same live face and character swap into your own video call, camera or social app.</p>
+          <a class="api-key" href="https://platform.xmax.ai/">Get Your API Key →</a>
+        </div>
+        <div class="api-examples">
+          <div class="api-list">
+            <details name="api-example" open>
+              <summary aria-controls="api-call">Video Call</summary>
+              <p>Let people switch faces during a call while their smiles and expressions come through live.</p>
+            </details>
+            <details name="api-example">
+              <summary aria-controls="api-camera">Camera</summary>
+              <p>Turn one photo into a new look and let users preview it in the camera before a meeting.</p>
+            </details>
+            <details name="api-example">
+              <summary aria-controls="api-social">Social APP</summary>
+              <p>Let friends become their favorite characters as they chat in your app.</p>
+            </details>
+          </div>
+          <div class="api-preview">
+            <video id="api-call" muted loop playsinline preload="none" src="assets/intro.mp4" poster="assets/intro.jpeg" aria-label="FaceNow in a video call"></video>
+            <video id="api-camera" hidden muted loop playsinline preload="none" src="assets/work-on.mp4" poster="assets/work-on.webp" aria-label="New look in a work meeting"></video>
+            <video id="api-social" hidden muted loop playsinline preload="none" src="assets/social-on.mp4" poster="assets/social-on.webp" aria-label="Character swap in a social call"></video>
+            <button type="button" class="api-playback" aria-label="Play preview"></button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main><footer class="home-footer"><div class="home-container"><div class="home-footer-main">
     <div class="home-footer-brand"><a class="lp-brand" href="#main"><img src="assets/facenow.png" alt="" width="34" height="34"><strong>FaceNow</strong></a><p>Real-time face swap for the video calls you already make.</p><nav aria-label="Xmax social media" class="home-socials"><a href="https://x.com/XmaxAIOfficial" target="_blank" rel="noopener noreferrer" aria-label="X"><img src="https://cdn.xmax.ai/official/assets/home/socials/x.png?v=8" alt="" width="24" height="24" loading="lazy"></a><a href="https://www.youtube.com/@XmaxAIOffical" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><img src="https://cdn.xmax.ai/official/assets/home/socials/youtube.png?v=8" alt="" width="24" height="24" loading="lazy"></a><a href="https://www.instagram.com/xmaxaiofficial?gwpx=MXJ2ajJpc2FqdGtkdQ%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="https://cdn.xmax.ai/official/assets/home/socials/instagram.png?v=8" alt="" width="24" height="24" loading="lazy"></a><a href="https://www.tiktok.com/@xmax.ai?_r=1&amp;_t=ZS-9BdHnUnxFVI" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><img src="https://cdn.xmax.ai/official/assets/home/socials/tiktok.png?v=8" alt="" width="24" height="24" loading="lazy"></a></nav></div>
     <div class="home-footer-columns">
