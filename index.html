@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FaceNow — Real-Time Face Swap for Video Calls</title>
+  <meta name="description" content="Change your face, hair and outfit in real time with one photo. Try FaceNow for Zoom, Google Meet, WhatsApp and more on Windows and macOS.">
+  <link rel="canonical" href="https://renj329.github.io/facenow-site/">
+  <meta property="og:title" content="FaceNow — Real-Time Face Swap for Video Calls">
+  <meta property="og:description" content="See how a single photo changes your look on a live call.">
+  <meta property="og:image" content="https://renj329.github.io/facenow-site/assets/intro.jpeg">
+  <meta property="og:url" content="https://renj329.github.io/facenow-site/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" as="font" crossorigin href="assets/dm-sans.woff2" type="font/woff2">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="windows" viewBox="0 0 24 24"><path d="M1 4l9-1.3v8.6H1zm10.5-1.5L23 1v10.3H11.5zM1 12.7h9v8.6L1 20zm10.5 0H23V23l-11.5-1.6z"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path d="M17.1.5c.2 1.4-.5 2.9-1.3 3.9-.9 1-2.3 1.9-3.7 1.7-.1-1.4.5-2.9 1.4-3.8.8-1 2.3-1.7 3.6-1.8zM21.6 17.1c-.5 1.4-1 2.5-1.9 3.8-1.1 1.5-2.1 2.7-3.7 2.6-1.4 0-1.9-.9-3.8-.9s-2.5.9-3.9.9c-1.5 0-2.6-1.4-3.6-2.9C2.4 17.2.6 11.1 3.6 7.9a5.7 5.7 0 0 1 4.7-2c1.6 0 3 1 4 1s2.9-1.2 4.8-1.1c.8 0 3.1.3 4.5 2.5-3.9 2.4-3.2 7.2 0 8.8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l15-9z"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a href="#main" class="brand"><img src="assets/facenow.png" alt="FaceNow" width="513" height="120"></a>
+      <nav id="nav" aria-label="Main">
+        <details><summary>Products</summary><div class="menu">
+          <a href="#main">FaceNow</a><a href="https://renj329.github.io/trybuy-site/">Try&amp;Buy</a><a href="https://xmax.ai/xlive/">XLive</a>
+        </div></details>
+        <details><summary>Platform</summary><div class="menu">
+          <a href="#developers">For Developers</a><a href="https://platform.xmax.ai/">API Platform</a><a href="https://arena.xmax.ai/">StreamArena</a>
+        </div></details>
+        <a href="#guide">How to Use</a><a href="#faq">FAQ</a>
+      </nav>
+      <details class="downloads"><summary class="pill">Download FaceNow</summary><div class="menu">
+        <a href="https://cdn.xmax.ai/facenow/FaceNow.exe?V=1.9.0"><svg><use href="#windows"/></svg>Windows</a>
+        <a href="https://cdn.xmax.ai/facenow/FaceNow.dmg?V=1.9.0"><svg><use href="#apple"/></svg>macOS</a>
+      </div></details>
+      <button class="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav"></button>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-content">
+        <div class="copy">
+          <h1>Swap Your Face<br>in Real Time</h1>
+          <p>Turn one photo into a new look for video calls. FaceNow changes your face, hair and outfit while following every smile and nod.</p>
+          <div class="actions">
+            <a class="pill" href="https://cdn.xmax.ai/facenow/FaceNow.exe?V=1.9.0"><svg><use href="#windows"/></svg>For Windows</a>
+            <a class="pill" href="https://cdn.xmax.ai/facenow/FaceNow.dmg?V=1.9.0"><svg><use href="#apple"/></svg>For macOS</a>
+          </div>
+        </div>
+        <div class="demo" role="group" aria-label="FaceNow video comparison">
+          <div class="stage">
+            <div class="screen">
+              <video id="result" src="assets/social-on.webm" muted playsinline loop poster="assets/social-on.webp" aria-label="FaceNow preview"></video>
+              <video id="original" src="assets/social.webm" muted playsinline loop poster="assets/social.webp" aria-label="Original camera"></video>
+            </div>
+            <button class="switch" role="switch" aria-label="FaceNow effect" aria-checked="true"><span></span>FaceNow</button>
+            <button class="pip" aria-label="Show original camera in the large view"><span>Your Camera</span></button>
+            <button class="playback" aria-label="Pause demo"><svg><use href="#pause"/></svg></button>
+          </div>
+          <div class="scenes" role="group" aria-label="Choose a call">
+            <button data-scene="social" aria-pressed="true"><img src="assets/social.webp" alt="">Social Call</button>
+            <button data-scene="work" aria-pressed="false"><img src="assets/work.webp" alt="">Work Meeting</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="guide" class="section body-width">
+      <h2>How to Use FaceNow</h2>
+      <p class="lead">Use FaceNow as your virtual camera in Zoom, Google Meet, WhatsApp, WeChat or any video app that lets you choose a camera.</p>
+      <div class="panel">
+        <div class="instructions">
+          <ol>
+            <li><h3>Install FaceNow</h3><p>Download the desktop app, sign in with your Xmax account and allow camera access.</p></li>
+            <li><h3>Choose a Look</h3><p>Pick a preset or upload a photo you have permission to use. Preview the result in FaceNow.</p></li>
+            <li><h3>Switch Your Camera</h3><p>Keep FaceNow open. In your video app’s settings, select FaceNow as your camera.</p></li>
+          </ol>
+          <a class="pill" href="https://xmax.ai/facenow/guide/">Read the Guide <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="movie"><video controls playsinline muted preload="none" poster="assets/intro.jpeg" src="assets/intro.mp4" aria-label="Watch a FaceNow video call"></video></div>
+      </div>
+    </section>
+    <section class="section body-width questions" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <div>
+        <details><summary>How do I change my face during a call?</summary><p>Choose a look in FaceNow, then switch from your usual camera to FaceNow in the call’s video settings. To switch back, select your original camera.</p></details>
+        <details><summary>Does FaceNow follow my expressions in real time?</summary><p>Yes. Your camera tracks movements such as a smile, a blink or a nod and applies them to the look you choose during the call.</p></details>
+        <details><summary>Can I use my own photo or character?</summary><p>Yes. Upload a reference image you have the right to use. It can be a portrait or an illustration of an original character. FaceNow can change your hair and outfit along with your face.</p></details>
+        <details><summary>Do I need a 3D model or motion capture equipment?</summary><p>No. A webcam and one reference image are enough.</p></details>
+        <details><summary>Which apps work with FaceNow?</summary><p>Desktop apps that let you select a virtual camera work with FaceNow. These include Zoom, Google Meet, WhatsApp and WeChat.</p></details>
+        <details><summary>Can I preview my look before anyone sees it?</summary><p>Yes. Open the preview in FaceNow and check how you look before you select the virtual camera in your meeting.</p></details>
+        <details><summary>Why can’t I see FaceNow in the camera list?</summary><p>Check camera permissions and make sure the virtual camera is running in FaceNow. Refresh the list or restart your calling app. See the <a href="https://xmax.ai/facenow/guide/">setup guide</a> for details.</p></details>
+        <details><summary>Can I change a face in a recorded video?</summary><p>FaceNow is designed for live calls. For recorded clips, try Character Swap on the <a href="https://platform.xmax.ai/">Xmax Platform</a>.</p></details>
+        <details><summary>Which operating systems are supported?</summary><p>FaceNow is available for <a href="#download">Windows and macOS</a>. Install it on the computer you use for your calls.</p></details>
+        <details><summary>Is FaceNow free?</summary><p>FaceNow uses Xmax credits. You can check your balance and current pricing in the app or on the <a href="https://platform.xmax.ai/credits">Xmax Platform</a>.</p></details>
+      </div>
+    </section>
+    <section id="developers" class="section body-width">
+      <h2>More Real-Time Video Effects</h2>
+      <div class="effects">
+        <figure><img src="assets/swap.webp" loading="lazy" alt="Illustrated character speaking into a microphone"><figcaption>Character Swap</figcaption></figure>
+        <figure><img src="assets/background.webp" loading="lazy" alt="A speaker against an underwater background"><figcaption>Background Replacement</figcaption></figure>
+        <figure><img src="assets/xlive.webp" loading="lazy" alt="Streamer holding a virtual crown"><figcaption><a href="https://xmax.ai/xlive/">XLive ↗</a></figcaption></figure>
+        <figure><img src="assets/restyle.webp" loading="lazy" alt="A street scene in an illustrated style"><figcaption>Video Restyling</figcaption></figure>
+        <figure><img src="assets/motion.webp" loading="lazy" alt="A small rabbit in the palm of a hand"><figcaption>Motion Control</figcaption></figure>
+      </div>
+      <div class="api">
+        <div><h3>Build With the Xmax API</h3><p>Use the Xmax real-time video API and JavaScript SDK to add live character swaps to your own camera or video chat app.</p></div>
+        <a class="pill" href="https://platform.xmax.ai/">Get Your API Key <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section id="download">
+      <h2>Try a New Look on Your Next Call</h2>
+      <div class="actions">
+        <a class="pill" href="https://cdn.xmax.ai/facenow/FaceNow.exe?V=1.9.0"><svg><use href="#windows"/></svg>Download for Windows</a>
+        <a class="pill" href="https://cdn.xmax.ai/facenow/FaceNow.dmg?V=1.9.0"><svg><use href="#apple"/></svg>Download for macOS</a>
+      </div>
+    </section>
+  </main>
+  <footer class="body-width">
+    <div class="links">
+      <a href="#main" class="brand"><img src="assets/facenow.png" alt="FaceNow" width="513" height="120"></a>
+      <div><strong>Products</strong><a href="https://renj329.github.io/trybuy-site/">Try&amp;Buy</a><a href="https://xmax.ai/xlive/">XLive</a></div>
+      <div><strong>Platform</strong><a href="https://platform.xmax.ai/">API Platform</a><a href="https://arena.xmax.ai/">StreamArena</a></div>
+      <div><strong>Resources</strong><a href="https://xmax.ai/facenow/guide/">Setup Guide</a><a href="#faq">FAQ</a></div>
+      <div><strong>Company</strong><a href="https://xmax.ai/">Xmax AI</a><a href="https://xmax.ai/contact/index.html">Contact Us</a></div>
+      <div><strong>Legal</strong><a href="https://platform.xmax.ai/docs/resources/terms">Terms of Use</a><a href="https://platform.xmax.ai/docs/resources/privacy">Privacy Policy</a></div>
+    </div>
+    <div class="bottom"><small>Copyright © 2026 XMAX.AI PTE.LTD. All rights reserved.</small>
+      <div><a href="https://x.com/XmaxAIOfficial">X</a><a href="https://www.instagram.com/xmaxaiofficial/">Instagram</a><a href="https://www.tiktok.com/@xmax.ai">TikTok</a><a href="https://www.youtube.com/@XmaxAIOffical">YouTube</a></div>
+    </div>
+  </footer>
+</body>
+</html>
