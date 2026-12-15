@@ -1,109 +1,302 @@
-const header = document.querySelector('header')
-const hamburger = header.querySelector('.hamburger')
-const menus = [...header.querySelectorAll('details')]
-function closeMenus(except) {
-  for (const menu of menus) if (menu !== except) menu.open = false
-}
-function setNav(open) {
-  closeMenus()
-  hamburger.setAttribute('aria-expanded', String(open))
-  header.classList.toggle('expanded', open)
-}
-function updateHeader() {
-  header.classList.toggle('scrolled', window.scrollY > 48)
-}
-updateHeader()
-window.addEventListener('scroll', updateHeader, {passive: true})
-hamburger.addEventListener('click', () => setNav(!header.classList.contains('expanded')))
-for (const menu of menus) {
-  menu.querySelector('summary').addEventListener('click', () => {
-    if (menu.classList.contains('downloads') && header.classList.contains('expanded')) setNav(false)
-    closeMenus(menu)
-  })
-}
-document.addEventListener('click', e => {
-  if (!header.contains(e.target) || e.target.closest('a')) setNav(false)
-})
-header.addEventListener('focusout', e => {
-  if (e.relatedTarget && !header.contains(e.relatedTarget)) setNav(false)
-})
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return
-  const active = menus.find(menu => menu.open)
-  if (active) {
-    closeMenus()
-    active.querySelector('summary').focus()
-  } else if (header.classList.contains('expanded')) {
-    setNav(false)
-    hamburger.focus()
-  }
-})
-matchMedia('(max-width:960px)').addEventListener('change', () => setNav(false))
+function bindNavigation() {
+  const nav = document.querySelector('.home-navigation');
+  const header = nav.closest('.home-header');
+  const toggle = document.querySelector('.home-menu-toggle');
+  const backdrop = document.querySelector('.home-menu-backdrop');
+  const mobile = matchMedia('(max-width: 900px)');
+  let active;
 
-const stage = document.querySelector('.stage')
-const camera = document.querySelector('#original')
-const result = document.querySelector('#result')
-const clips = [camera, result]
-const playback = document.querySelector('.playback')
-const effect = document.querySelector('.switch')
-const pip = document.querySelector('.pip')
-const scenes = document.querySelectorAll('[data-scene]')
-const reduced = matchMedia('(prefers-reduced-motion:reduce)')
-let playing = !reduced.matches
-let visible = false
-let revision = 0
-
-function updatePlayback() {
-  const current = ++revision
-  playback.setAttribute('aria-label', playing ? 'Pause demo' : 'Play demo')
-  playback.querySelector('use').setAttribute('href', playing ? '#pause' : '#play')
-  if (!visible || !playing || document.hidden) {
-    clips.forEach(clip => clip.pause())
-    return
-  }
-  Promise.all(clips.map(clip => clip.play())).catch(() => {
-    if (revision !== current) return
-    playing = false
-    updatePlayback()
-  })
-}
-new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting
-  updatePlayback()
-}, {threshold: 0.15}).observe(stage)
-document.addEventListener('visibilitychange', updatePlayback)
-reduced.addEventListener('change', () => {
-  playing = !reduced.matches
-  updatePlayback()
-})
-playback.addEventListener('click', () => {
-  playing = !playing
-  updatePlayback()
-})
-// Original recordings run one frame longer than the processed calls.
-result.addEventListener('timeupdate', () => {
-  if (!result.paused && camera.readyState >= 2 && !camera.seeking &&
-      Math.abs(camera.currentTime - result.currentTime) > 0.1) {
-    camera.currentTime = result.currentTime
-  }
-})
-function toggleEffect() {
-  const originalShown = stage.classList.toggle('reverse')
-  effect.setAttribute('aria-checked', String(!originalShown))
-  pip.querySelector('span').textContent = originalShown ? 'FaceNow' : 'Your Camera'
-  pip.setAttribute('aria-label', originalShown ? 'Show FaceNow in the large view' : 'Show original camera in the large view')
-}
-effect.addEventListener('click', toggleEffect)
-pip.addEventListener('click', toggleEffect)
-for (const button of scenes) {
-  button.addEventListener('click', () => {
-    if (button.getAttribute('aria-pressed') === 'true') return
-    for (const option of scenes) option.setAttribute('aria-pressed', String(option === button))
-    for (const clip of clips) {
-      const base = 'assets/' + button.dataset.scene + (clip === result ? '-on' : '')
-      clip.poster = base + '.webp'
-      clip.src = base + '.webm'
+  function showMenu(menu) {
+    if (active) {
+      active.firstElementChild.setAttribute('aria-expanded', 'false');
+      active.lastElementChild.hidden = true;
     }
-    updatePlayback()
-  })
+    active = menu;
+    if (active) {
+      active.firstElementChild.setAttribute('aria-expanded', 'true');
+      active.lastElementChild.hidden = false;
+    }
+  }
+
+  function showDrawer(open) {
+    showMenu();
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    toggle.querySelector('path').setAttribute('d', open ? 'M5 5l14 14M5 19 19 5' : 'M4 6h16M4 12h16M4 18h16');
+    backdrop.hidden = !open;
+    if (open) nav.querySelector('button').focus();
+  }
+
+  header.querySelectorAll('.home-product-menu').forEach(menu => {
+    const inDrawer = nav.contains(menu);
+    menu.firstElementChild.addEventListener('click', () => {
+      if (!inDrawer && nav.classList.contains('is-open')) showDrawer(false);
+      showMenu(active === menu ? undefined : menu);
+    });
+    menu.addEventListener('focusout', event => {
+      const focusScope = mobile.matches && inDrawer ? nav : menu;
+      if (active === menu && !focusScope.contains(event.relatedTarget)) showMenu();
+    });
+  });
+  toggle.addEventListener('click', () => showDrawer(!nav.classList.contains('is-open')));
+  backdrop.addEventListener('click', () => {
+    showDrawer(false);
+    toggle.focus();
+  });
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) showDrawer(false);
+  });
+  header.querySelector('.lp-header-actions > a').addEventListener('click', () => showDrawer(false));
+  mobile.addEventListener('change', () => showDrawer(false));
+  document.addEventListener('click', event => {
+    if (active && !active.contains(event.target)) showMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (nav.classList.contains('is-open')) {
+      showDrawer(false);
+      toggle.focus();
+    } else if (active) {
+      const trigger = active.firstElementChild;
+      showMenu();
+      trigger.focus();
+    }
+  });
 }
+
+function bindPresets(root, choose) {
+  const buttons = [...root.querySelectorAll('[data-preset]')];
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    choose(button.dataset);
+  }));
+}
+
+function loadVideo(video, src, poster, label) {
+  video.pause();
+  if (src) video.src = src;
+  else video.removeAttribute('src');
+  video.poster = poster;
+  video.setAttribute('aria-label', label);
+  video.load();
+}
+
+function bindMotion(root) {
+  const stage = root.querySelector('[data-path]');
+  const subject = stage.querySelector('[data-subject]');
+  const portrait = subject.querySelector('img');
+  const track = stage.querySelector('polyline');
+  const recorded = root.querySelector('[data-recorded]');
+  const recording = recorded.querySelector('video');
+  const switcher = root.querySelector('[data-switch-preview]');
+  const status = root.querySelector('[data-demo-status]');
+  const initial = [50, 56];
+  const arrows = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] };
+  let pointer;
+  let point = initial;
+  let trail = [initial];
+
+  function render() {
+    subject.style.setProperty('--point-x', point[0] + '%');
+    subject.style.setProperty('--point-y', point[1] + '%');
+    track.setAttribute('points', trail.map(item => item.join(',')).join(' '));
+  }
+
+  function reset() {
+    point = initial;
+    trail = [initial];
+    render();
+  }
+
+  function move(x, y) {
+    const marginX = 50 * subject.offsetWidth / stage.clientWidth;
+    const marginY = 50 * subject.offsetHeight / stage.clientHeight;
+    point = [
+      Math.min(100 - marginX, Math.max(marginX, x)),
+      Math.min(100 - marginY, Math.max(marginY, y))
+    ];
+    trail.push(point);
+    if (trail.length > 100) trail.shift();
+    render();
+  }
+
+  function showRecording(show) {
+    stage.hidden = show;
+    recorded.hidden = !show;
+    switcher.setAttribute('aria-pressed', String(show));
+    switcher.textContent = show ? 'Back to Drag Preview' : 'View Scene Example';
+    status.textContent = show ? 'Recorded Xmax scene example' : 'Drag-path simulation with recorded Xmax scene examples';
+    if (!show) recording.pause();
+  }
+
+  subject.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pointer = event.pointerId;
+    subject.setPointerCapture(pointer);
+    trail = [point];
+    render();
+  });
+  subject.addEventListener('pointermove', event => {
+    if (event.pointerId !== pointer) return;
+    const bounds = stage.getBoundingClientRect();
+    move(100 * (event.clientX - bounds.left) / bounds.width, 100 * (event.clientY - bounds.top) / bounds.height);
+  });
+  subject.addEventListener('lostpointercapture', () => { pointer = undefined; });
+  subject.addEventListener('keydown', event => {
+    const delta = arrows[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    move(point[0] + delta[0], point[1] + delta[1]);
+  });
+  root.querySelector('[data-reset]').addEventListener('click', () => {
+    showRecording(false);
+    reset();
+    subject.focus({ preventScroll: true });
+  });
+  switcher.addEventListener('click', () => showRecording(recorded.hidden));
+  bindPresets(root, example => {
+    portrait.src = example.reference;
+    subject.setAttribute('aria-label', 'Move the ' + example.label);
+    loadVideo(recording, example.video, example.poster, example.label + ' scene example');
+    showRecording(false);
+    reset();
+  });
+  reset();
+}
+
+function bindHubPreviews() {
+  const playback = matchMedia('(any-hover: hover) and (prefers-reduced-motion: no-preference)');
+  for (const card of document.querySelectorAll('[data-hub-preview]')) {
+    const video = card.querySelector('video');
+    const reset = () => {
+      video.pause();
+      if (video.readyState >= HTMLMediaElement.HAVE_METADATA) video.currentTime = 0;
+    };
+    card.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || !playback.matches) return;
+      // The poster remains available when autoplay or the media is unavailable.
+      void video.play().catch(() => {});
+    });
+    card.addEventListener('pointerleave', reset);
+    playback.addEventListener('change', event => {
+      if (!event.matches) reset();
+    });
+  }
+}
+
+function bindProductDownload() {
+  const actions = document.querySelectorAll('[data-download-windows][data-download-mac]');
+  if (!actions.length) return;
+
+  const platform = (navigator.userAgentData?.platform || navigator.platform).toLowerCase();
+  const key = platform.startsWith('win') ? 'downloadWindows'
+    : platform.startsWith('mac') && navigator.maxTouchPoints < 2 ? 'downloadMac' : undefined;
+  if (!key) return;
+
+  actions.forEach(link => {
+    link.href = link.dataset[key];
+  });
+}
+
+// Shared stage: options switch the clip on the same timeline; scene tabs swap the option set.
+function bindLiveDemo(root) {
+  const section = root.closest('section');
+  const video = root.querySelector('.lp-live-stage video');
+  const toast = root.querySelector('[data-live-toast]');
+  const options = [...root.querySelectorAll('[data-gift]')];
+  const tabs = [...section.querySelectorAll('[data-scene]')];
+  const panels = [...root.querySelectorAll('[data-scene-panel]')];
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let timer;
+
+  const play = () => { if (motion.matches) video.play().catch(() => {}); };
+  new IntersectionObserver(entries => {
+    entries.forEach(entry => entry.isIntersecting ? play() : video.pause());
+  }, { threshold: 0.4 }).observe(video);
+
+  const select = (button, keepTime) => {
+    const { video: src, poster, alt, who, says } = button.dataset;
+    const time = keepTime ? video.currentTime : 0;
+    options.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    video.poster = poster;
+    video.src = src;
+    video.setAttribute('aria-label', alt);
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = Math.min(time, Math.max(0, video.duration - 0.1));
+      video.play().catch(() => {});
+    }, { once: true });
+    clearTimeout(timer);
+    if (!who) { toast.hidden = true; return; }
+    toast.hidden = false;
+    toast.innerHTML = '';
+    const name = document.createElement('strong');
+    name.textContent = who;
+    toast.append(name, document.createTextNode(says));
+    toast.style.animation = 'none';
+    void toast.offsetWidth;
+    toast.style.animation = '';
+    timer = setTimeout(() => { toast.hidden = true; }, 3200);
+  };
+
+  options.forEach(button => button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') !== 'true') select(button, true);
+  }));
+
+  tabs.forEach((tab, index) => tab.addEventListener('click', () => {
+    if (tab.getAttribute('aria-pressed') === 'true') return;
+    const visible = panels.find(panel => !panel.hidden);
+    const position = [...visible.querySelectorAll('[data-gift]')].findIndex(item => item.getAttribute('aria-pressed') === 'true');
+    tabs.forEach(item => item.setAttribute('aria-pressed', String(item === tab)));
+    panels.forEach((panel, panelIndex) => { panel.hidden = panelIndex !== index; });
+    const choices = panels[index].querySelectorAll('[data-gift]');
+    select(choices[Math.max(0, position)] ?? choices[0], false);
+  }));
+}
+
+// Use-case player: drag to wipe between original and result; example chips swap both clips.
+function bindCase(root) {
+  const compare = root.querySelector('[data-compare]');
+  const result = compare.querySelector('.lp-compare-result');
+  const original = compare.querySelector('.lp-compare-original');
+  const range = compare.querySelector('input[type="range"]');
+  const examples = [...root.querySelectorAll('[data-example]')];
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const videos = () => [result, original].filter(Boolean);
+  const play = () => videos().forEach(video => video.play().catch(() => {}));
+
+  new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting && motion.matches) play();
+    else if (!entry.isIntersecting) videos().forEach(video => video.pause());
+  }), { threshold: 0.35 }).observe(compare);
+
+  if (original) {
+    result.addEventListener('timeupdate', () => {
+      if (Math.abs(original.currentTime - result.currentTime) > 0.15) original.currentTime = result.currentTime;
+    });
+  }
+  if (range) range.addEventListener('input', () => compare.style.setProperty('--split', range.value + '%'));
+
+  examples.forEach(button => button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    examples.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    const data = button.dataset;
+    result.poster = data.resultPoster;
+    result.src = data.result;
+    if (original && data.original) {
+      original.poster = data.originalPoster;
+      original.src = data.original;
+    }
+    play();
+  }));
+}
+
+bindNavigation();
+bindProductDownload();
+bindHubPreviews();
+const motion = document.querySelector('[data-motion]');
+if (motion) bindMotion(motion);
+const live = document.querySelector('[data-live-demo]');
+if (live) bindLiveDemo(live);
+document.querySelectorAll('[data-case]').forEach(bindCase);
+
