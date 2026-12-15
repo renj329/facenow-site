@@ -1497,7 +1497,12 @@ body:has(dialog[open]) { overflow: hidden; }
     <div class="lp-hero-copy"><h1>Swap Your Face Live on Any Video Call</h1><p>Upload one image and become that character on camera, face, hair and outfit included. FaceNow follows your expressions in real time in any video call app.</p>
       <div class="lp-actions"><a href="#download" class="home-button home-button--primary">Download</a><a href="https://xmax.ai/facenow/guide/index.html" class="home-button lp-secondary">Read the Guide</a></div>
     </div>
-    <div class="lp-product-demo"><video controls muted playsinline preload="none" src="assets/intro.mp4" poster="assets/intro.jpeg" aria-label="Watch FaceNow in a Video Call"></video></div>
+    <div class="lp-product-demo"><video controls muted loop playsinline preload="auto" src="assets/intro.mp4" poster="assets/intro.jpeg" aria-label="Watch FaceNow in a Video Call"></video>
+      <div class="hero-controls" hidden>
+        <button type="button" aria-label="Play video" class="hero-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
+        <button type="button" aria-label="View full video" class="hero-expand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
   </div></section>
     <section class="lp-section lp-live-section">
     <div class="lp-wrap">

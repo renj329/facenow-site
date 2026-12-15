@@ -352,3 +352,57 @@ function bindDeveloperExamples(section) {
 }
 
 bindDeveloperExamples(document.querySelector('.lp-api'));
+
+function bindHero(hero) {
+  const header = document.querySelector('.home-header');
+  const video = hero.querySelector('video');
+  const controls = hero.querySelector('.hero-controls');
+  const play = controls.querySelector('.hero-play');
+  const expand = controls.querySelector('.hero-expand');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let visible = false;
+  let shouldPlay = !reduce.matches;
+
+  function reflectPlayback() {
+    play.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    play.querySelector('path').setAttribute('d', video.paused ? 'M7 4v16l13-8z' : 'M5 4h5v16H5zm9 0h5v16h-5z');
+  }
+  function update() {
+    if (shouldPlay && visible && !document.hidden) video.play().catch(reflectPlayback);
+    else video.pause();
+  }
+  function headerStyle() {
+    header.classList.toggle('over-video', window.scrollY < 16);
+  }
+  headerStyle();
+  window.addEventListener('scroll', headerStyle, { passive: true });
+  play.addEventListener('click', () => {
+    shouldPlay = video.paused;
+    update();
+  });
+  video.addEventListener('play', reflectPlayback);
+  video.addEventListener('pause', reflectPlayback);
+  expand.hidden = !(video.requestFullscreen || video.webkitEnterFullscreen);
+  expand.addEventListener('click', async () => {
+    if (video.requestFullscreen) {
+      try { await video.requestFullscreen(); return; } catch { /* Use the native iOS player if available. */ }
+    }
+    video.webkitEnterFullscreen?.();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    video.controls = document.fullscreenElement === video;
+  });
+  reduce.addEventListener('change', () => {
+    shouldPlay = !reduce.matches;
+    update();
+  });
+  document.addEventListener('visibilitychange', update);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    update();
+  }).observe(hero);
+  video.controls = false;
+  controls.hidden = false;
+}
+
+bindHero(document.querySelector('.lp-hero'));
