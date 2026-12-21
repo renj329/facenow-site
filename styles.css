@@ -34,10 +34,15 @@ h2 { color: #191919; font-size: 36px; font-weight: 500; letter-spacing: -1.1px; 
 h3 { font-size: 24px; font-weight: 500; letter-spacing: -.02em; line-height: 32px }
 p { color: #62646d }
 .wrap,.home-container { width: var(--width); margin: auto }
-/* Each adjacent pair of desktop sections contributes 100px per side. */
-.wrap { padding-block: 100px }
-#developers { padding-block: 72px }
-#faq { padding-top: 72px }
+/* Keep short sections centered and let longer ones grow with their content. */
+.wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: clamp(132px, 13svh, 176px);
+}
 .heading, .api-intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 56px }
 .heading + :is(.steps,.pair) { margin-top: 40px }
 .intro { margin: 12px 0 33px; color: #60616a; font-size: 18px; line-height: 1.5 }
@@ -92,7 +97,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.542vw,86px); letter-spacing: -.05
 
 /* Call scenes */
 .demo .heading p { width: 507px; max-width: 40%; color: #757575 }
-.tabs { display: inline-flex; margin-block: 36px 40px; padding: 7px; border-radius: 90px; background: #efeff2; position: relative }
+.tabs { display: inline-flex; justify-self: start; margin-block: 36px 40px; padding: 7px; border-radius: 90px; background: #efeff2; position: relative }
 .tabs::before { content: ""; background: white; position: absolute; inset: 7px 50% 7px 7px; border-radius: inherit; transition: transform .32s var(--ease) }
 .tabs:has(button:last-child[aria-pressed=true])::before { transform: translateX(100%) }
 .tabs button { position: relative; width: 165px; height: 52px; border-radius: 90px; color: #70716f; transition: color .25s }
@@ -212,7 +217,8 @@ progress::-moz-progress-bar { background: white }
 .questions summary span { color: var(--purple); font-size: 21px; transition: transform .25s }
 .questions [open] summary span { transform: rotate(45deg) }
 .questions p { padding: 0 36px 24px 0; max-width: 920px }
-#download { min-height: 464px; padding-block: 132px 156px; display: grid; justify-items: center; align-content: center; gap: 48px; text-align: center }
+/* Leave room for the footer on the final screen. */
+#download { min-height: 65svh; justify-items: center; gap: 48px; text-align: center }
 #download h2 { font-size: clamp(42px,4.5vw,72px); font-weight: 700; line-height: 1.05; letter-spacing: -.049em; color: var(--text) }
 .home-footer { background: var(--surface); padding-block: 64px 44px; letter-spacing: .5px; color: #68676e }
 .home-footer-main { display: flex; justify-content: space-between; gap: 48px; min-height: 264px }
@@ -243,8 +249,7 @@ progress::-moz-progress-bar { background: white }
 }
 @media (max-width: 1100px) {
   :root { --width: calc(100% - 64px) }
-  .wrap { padding-block: 76px }
-  #developers, #faq, #download { padding-block: 56px }
+  .wrap { padding-block: clamp(100px, 11svh, 132px) }
   .hero::after { background: linear-gradient(90deg,#15172980, #15172936 32%,transparent 40%) }
   .hero p { width: 31vw; font-size: 15px }
   .hero h1 { font-size: 3.55vw }
@@ -318,12 +323,10 @@ progress::-moz-progress-bar { background: white }
   .api-preview { width: min(100%,520px); margin: 28px auto 0 }
   .api-list p { max-width: 92% }
   #tips .panel { padding: 26px }
-  #download { min-height: 340px }
 }
 @media (max-width: 680px) {
   :root { --width: calc(100% - 40px); --gap: 24px }
-  .wrap { padding-block: 56px }
-  #developers, #faq, #download { padding-block: 40px }
+  .wrap { padding-block: clamp(80px, 10svh, 104px) }
   .navigation { gap: 10px; padding-inline: 5% }
   .navigation .button { font-size: 14px; min-height: 36px; padding-inline: 18px }
   .hero { display: flex; min-height: 0; padding: calc(68px + 62vw) 5% 46px; background: #303346; align-items: start }
@@ -337,7 +340,7 @@ progress::-moz-progress-bar { background: white }
   h3, .scene-copy h3 { font-size: 22px; line-height: 1.3 }
   .heading, .api-intro { align-items: start; flex-direction: column; gap: 16px; min-height: 0 }
   .heading + :is(.steps,.pair) { margin-top: 24px }
-  .wrap:has(> .intro) { display: grid; justify-items: start }
+  .wrap:has(> .intro) { justify-items: start }
   .wrap:has(> .intro) > .heading { display: contents }
   .wrap:has(> .intro) > .heading .button { grid-row: 3; margin-bottom: 22px }
   .wrap:has(> .intro) > :last-child { width: 100%; min-width: 0 }
