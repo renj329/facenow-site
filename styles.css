@@ -138,6 +138,11 @@ h1 { font-weight: 600; font-size: clamp(40px,3.542vw,86px); letter-spacing: -.05
 .compare input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100% }
 .compare input::-moz-range-thumb { width: 1px; height: 100% }
 .playback { position: absolute; bottom: 14px; right: 14px; width: 36px; height: 36px; background: #11111ba0 url('assets/site/Pause.svg') center no-repeat; border-radius: 50% }
+.compare[aria-busy] .playback::before {
+  content: ""; position: absolute; inset: 0; border: 2px solid #fff5;
+  border-top-color: white; border-radius: 50%; animation: buffer .85s linear infinite;
+}
+@keyframes buffer { to { transform: rotate(1turn) } }
 .playback[data-paused=true] { background-image: none }
 .playback[data-paused=true]::after { content: ""; display: block; border: 7px solid transparent; border-left: 11px solid white; margin-left: 14px }
 .features h3 { font-size: 28px; line-height: 36px; margin: 24px 0 12px; letter-spacing: -.025em }

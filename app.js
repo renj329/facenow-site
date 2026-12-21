@@ -126,6 +126,33 @@ function bindComparisons() {
     const videos = all('video', frame);
     if (!videos.length) continue;
     const [source, result] = videos;
+    // Buffer these short clips as a pair so a slow second response can't
+    // leave a moving original next to a frozen result.
+    let prepared;
+    let active = false;
+    const prepare = () => {
+      if (!prepared) {
+        prepared = Promise.all(videos.map(async video => {
+          if (location.protocol === 'file:') return;
+          try {
+            const response = await fetch(video.src, {priority: 'high'});
+            if (!response.ok) return;
+            const url = URL.createObjectURL(await response.blob());
+            video.src = url;
+            video.addEventListener('loadeddata', () => URL.revokeObjectURL(url), {once: true});
+          } catch {
+            // Retain the normal video source if fetching a blob is unavailable.
+          }
+        }));
+      }
+      return prepared;
+    };
+    const warmup = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      warmup.disconnect();
+      if (!reduced.matches && !navigator.connection?.saveData) prepare();
+    }, {rootMargin: '650px 0px'});
+    warmup.observe(frame);
     const sync = () => {
       if (result.readyState >= 2 && !result.seeking && Math.abs(result.currentTime - source.currentTime) > .075) {
         result.currentTime = source.currentTime;
@@ -133,11 +160,24 @@ function bindComparisons() {
     };
     source.addEventListener('timeupdate', sync);
     result.addEventListener('playing', sync);
-    playback(frame, pause => {
-      Promise.all(videos.map(video => video.play())).catch(error => {
+    playback(frame, async pause => {
+      active = true;
+      frame.setAttribute('aria-busy', 'true');
+      await prepare();
+      if (!active) return;
+      try {
+        await Promise.all(videos.map(video => video.play()));
+        sync();
+      } catch (error) {
         if (error.name !== 'AbortError') pause();
-      });
-    }, () => videos.forEach(video => video.pause()));
+      } finally {
+        frame.removeAttribute('aria-busy');
+      }
+    }, () => {
+      active = false;
+      frame.removeAttribute('aria-busy');
+      videos.forEach(video => video.pause());
+    });
   }
 }
 
