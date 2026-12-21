@@ -137,9 +137,9 @@ function bindComparisons() {
           try {
             const response = await fetch(video.src, {priority: 'high'});
             if (!response.ok) return;
-            const url = URL.createObjectURL(await response.blob());
-            video.src = url;
-            video.addEventListener('loadeddata', () => URL.revokeObjectURL(url), {once: true});
+            // Looping players may reopen a URL on each seek. The browser
+            // releases these four URLs automatically when the page unloads.
+            video.src = URL.createObjectURL(await response.blob());
           } catch {
             // Retain the normal video source if fetching a blob is unavailable.
           }
