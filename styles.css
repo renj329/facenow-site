@@ -34,7 +34,10 @@ h2 { color: #191919; font-size: 36px; font-weight: 500; letter-spacing: -1.1px; 
 h3 { font-size: 24px; font-weight: 500; letter-spacing: -.02em; line-height: 32px }
 p { color: #62646d }
 .wrap,.home-container { width: var(--width); margin: auto }
-.wrap { padding-block: 72px }
+/* Each adjacent pair of desktop sections contributes 100px per side. */
+.wrap { padding-block: 100px }
+#developers { padding-block: 72px }
+#faq { padding-top: 72px }
 .heading, .api-intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 56px }
 .heading + :is(.steps,.pair) { margin-top: 40px }
 .intro { margin: 12px 0 33px; color: #60616a; font-size: 18px; line-height: 1.5 }
@@ -88,7 +91,6 @@ h1 { font-weight: 600; font-size: clamp(40px,3.542vw,86px); letter-spacing: -.05
 @keyframes appear { from { opacity: 0; transform: translateY(12px) } }
 
 /* Call scenes */
-.demo { padding-top: 100px }
 .demo .heading p { width: 507px; max-width: 40%; color: #757575 }
 .tabs { display: inline-flex; margin-block: 36px 40px; padding: 7px; border-radius: 90px; background: #efeff2; position: relative }
 .tabs::before { content: ""; background: white; position: absolute; inset: 7px 50% 7px 7px; border-radius: inherit; transition: transform .32s var(--ease) }
@@ -118,7 +120,6 @@ h1 { font-weight: 600; font-size: clamp(40px,3.542vw,86px); letter-spacing: -.05
 .inset .badge { top: 5%; left: 3%; font-size: 1.75cqw; padding: .6cqw 1.6cqw }
 
 /* Original and result, sharing the same frame */
-.features, .setup { padding-block: 100px }
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
 .media { position: relative; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: var(--surface); isolation: isolate }
 .compare { user-select: none; -webkit-user-select: none }
@@ -155,8 +156,6 @@ figcaption { margin-top: 16px; font-size: 20px; line-height: 30px; color: #19191
 
 /* Setup, live character previews and tips */
 .steps { display: grid; list-style: none; grid-template-columns: repeat(3,1fr); gap: 48px; padding: 56px; counter-reset: step; min-height: 312px }
-.setup .steps { gap: 64px; min-height: 310px }
-.setup .steps p { margin-top: 10px }
 .steps li { position: relative; counter-increment: step }
 .steps li::before {
   content: counter(step); display: grid; place-items: center; font-size: 20px; width: 48px; height: 48px;
@@ -207,14 +206,13 @@ progress::-moz-progress-bar { background: white }
 .api-list summary::after { content: "+"; width: 40px; height: 40px; background: #f2f2f2; border-radius: 50%; display: grid; place-items: center }
 .api-list [open] summary::after { content: "−" }
 .api-list p { margin-top: -24px; max-width: 360px; padding-bottom: 52px; color: #737373 }
-#faq { padding-bottom: 100px }
 .questions { margin-top: 64px }
 .questions details { border-bottom: 1px solid #e0deed }
 .questions summary { padding-block: 24px; font-size: 18px; line-height: 28px }
 .questions summary span { color: var(--purple); font-size: 21px; transition: transform .25s }
 .questions [open] summary span { transform: rotate(45deg) }
 .questions p { padding: 0 36px 24px 0; max-width: 920px }
-#download { min-height: 464px; display: grid; justify-items: center; align-content: center; gap: 48px; text-align: center }
+#download { min-height: 464px; padding-block: 132px 156px; display: grid; justify-items: center; align-content: center; gap: 48px; text-align: center }
 #download h2 { font-size: clamp(42px,4.5vw,72px); font-weight: 700; line-height: 1.05; letter-spacing: -.049em; color: var(--text) }
 .home-footer { background: var(--surface); padding-block: 64px 44px; letter-spacing: .5px; color: #68676e }
 .home-footer-main { display: flex; justify-content: space-between; gap: 48px; min-height: 264px }
@@ -235,7 +233,7 @@ progress::-moz-progress-bar { background: white }
   h2 { font-size: clamp(28px,2.7vw,36px); line-height: 1.3 }
   .hero { padding-inline: 4%; min-height: max(458px,51.615vw) }
   .hero p { margin-block: 20px 28px; line-height: 1.7; width: 30vw }
-  .steps,.setup .steps { padding: 40px; gap: 36px; min-height: auto }
+  .steps { padding: 40px; gap: 36px; min-height: auto }
   .steps h3 { font-size: 22px; line-height: 1.35 }
   .api-list summary { padding-block: 32px }
   .stream { gap: 28px }
@@ -245,7 +243,8 @@ progress::-moz-progress-bar { background: white }
 }
 @media (max-width: 1100px) {
   :root { --width: calc(100% - 64px) }
-  .wrap,#faq { padding-block: 56px }
+  .wrap { padding-block: 76px }
+  #developers, #faq, #download { padding-block: 56px }
   .hero::after { background: linear-gradient(90deg,#15172980, #15172936 32%,transparent 40%) }
   .hero p { width: 31vw; font-size: 15px }
   .hero h1 { font-size: 3.55vw }
@@ -259,7 +258,7 @@ progress::-moz-progress-bar { background: white }
   .scene-copy h3 { font-size: 28px }
   .scene-copy p { font-size: 16px; margin-top: 14px }
   .panel { border-radius: 24px }
-  .steps,.setup .steps { padding: 32px; gap: 26px }
+  .steps { padding: 32px; gap: 26px }
   .steps li:not(:last-child)::after { right: -6px }
   .stream { padding: 18px; gap: 18px; grid-template-columns: 1.6fr 1fr }
   .picker button { border-radius: 12px }
@@ -305,7 +304,7 @@ progress::-moz-progress-bar { background: white }
   .divider i { width: 32px; height: 32px }
   .media { border-radius: 16px }
   .features h3 { font-size: 22px; margin-top: 18px }
-  .steps,.setup .steps { grid-template-columns: 1fr; gap: 30px; padding: 28px }
+  .steps { grid-template-columns: 1fr; gap: 30px; padding: 28px }
   .steps li { padding-left: 58px }
   .steps li::before { position: absolute; left: 0; width: 38px; height: 38px; font-size: 17px }
   .steps li:not(:last-child)::after { top: 48px; bottom: -20px; height: auto; left: 18px; width: 1px; background: repeating-linear-gradient(#b4afdf 0 5px,transparent 5px 11px) }
@@ -323,7 +322,8 @@ progress::-moz-progress-bar { background: white }
 }
 @media (max-width: 680px) {
   :root { --width: calc(100% - 40px); --gap: 24px }
-  .wrap,#faq { padding-block: 40px }
+  .wrap { padding-block: 56px }
+  #developers, #faq, #download { padding-block: 40px }
   .navigation { gap: 10px; padding-inline: 5% }
   .navigation .button { font-size: 14px; min-height: 36px; padding-inline: 18px }
   .hero { display: flex; min-height: 0; padding: calc(68px + 62vw) 5% 46px; background: #303346; align-items: start }
@@ -355,7 +355,7 @@ progress::-moz-progress-bar { background: white }
   .live,.inset .badge { font-size: 2.4cqw }
   .guest { border-width: 1px }
   .features .pair { gap: 32px }
-  .steps, .setup .steps { padding: 24px 18px }
+  .steps { padding: 24px 18px }
   .steps li { padding-left: 48px }
   .steps h3 { font-size: 20px }
   .steps p { font-size: 15px }
