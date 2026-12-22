@@ -52,37 +52,37 @@ p { color: #62646d }
 .button.white:hover { background: #f2f1f9 }
 .button:active { transform: scale(.98) }
 .navigation {
-  position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 52px; height: 90px;
+  position: absolute; inset: 0 0 auto; display: flex; align-items: center; gap: 40px; height: 90px;
   padding-inline: 5.21%; z-index: 5; color: white;
 }
 .navigation.fixed, .navigation.open { position: fixed; background: white; color: var(--text); box-shadow: 0 1px 0 #1613300e }
 .navigation.fixed { height: 76px; animation: enter .28s var(--ease) }
 @keyframes enter { from { opacity: 0; transform: translateY(-12px) } }
-.brand { display: inline-flex; gap: 10px; align-items: center; font-weight: 700; letter-spacing: -.81px; font-size: 27px; line-height: 41px }
-.brand img { object-fit: cover; object-position: left; }
-.navigation nav { display: flex; align-items: center; margin-left: auto; gap: clamp(22px,3.75vw,72px) }
+.brand { display: inline-flex; gap: 12px; align-items: center; font-weight: 650; letter-spacing: -.81px; font-size: 27px; line-height: 41px }
+.brand img { background: white; border-radius: 26%; object-fit: cover; object-position: left }
+.navigation nav { display: flex; align-items: center; margin-left: auto; gap: clamp(12px, 3vw, 40px) }
 .navigation details { position: relative }
-.navigation summary { display: flex; gap: 10px; align-items: center; padding-block: 12px }
+.navigation summary { display: flex; gap: 6px; align-items: center; padding: 6px 14px 6px 16px; line-height: 24px }
 .navigation summary::after {
-  content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg); transition: transform .18s ease;
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  mask: url("media/chevron.png") center/contain no-repeat; transition: transform .18s ease;
 }
-.navigation [open] summary::after { transform: translateY(1px) rotate(225deg) }
+.navigation [open] summary::after { transform: rotate(180deg) }
 .navigation details div {
   position: absolute; left: -20px; background: white; color: var(--text); border-radius: 16px; padding: 8px;
   min-width: 144px; box-shadow: 0 10px 36px #15133024; animation: enter .18s ease-out;
 }
 .navigation details a,.navigation details span { display: block; white-space: nowrap; padding: 8px 14px; border-radius: 10px }
 .navigation details a:hover, .navigation details span { background: var(--surface); color: var(--purple) }
-.navigation .button { font-size: 15px; font-weight: 600; min-height: 48px; padding: 0 23px }
+.navigation .button { font-size: 15px; font-weight: 600; min-height: 46px; padding: 0 18px; min-width: 104px }
 .toggle { display: none }
 .hero {
   position: relative; isolation: isolate; display: flex; align-items: center;
-  min-height: clamp(680px,51.615vw,1300px); padding: 6.6% 5.21% 0; color: white; background: #51556c;
+  min-height: clamp(680px,51.615vw,1300px); padding: 3.65% 5.21% 0; color: white; background: #51556c;
 }
 .backdrop, .hero::after { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; object-fit: cover; object-position: 65% center }
-.hero::after { content: ""; background: linear-gradient(90deg,#1218313b,transparent 40%) }
-h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.053em; line-height: 1.234375 }
+.hero::after { content: ""; background: linear-gradient(90deg,#0b102138,#0b10213d 28%,transparent 39%) }
+h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.044em; line-height: 1.234375 }
 .hero p { width: min(29vw,510px); color: white; margin: 26px 0 44px; line-height: 2 }
 .hero-copy { animation: appear .8s var(--ease) }
 @keyframes appear { from { opacity: 0; transform: translateY(12px) } }
@@ -90,44 +90,34 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 /* Call scenes */
 .demo .heading p { width: 507px; max-width: 40%; color: #757575 }
 .tabs { display: inline-flex; margin-block: 36px 40px; padding: 7px; border-radius: 90px; background: #efeff2; position: relative }
-.tabs::before { content: ""; background: white; position: absolute; inset: 7px 50% 7px 7px; border-radius: inherit; transition: transform .32s var(--ease) }
-.tabs:has(button:last-child[aria-pressed=true])::before { transform: translateX(100%) }
+.tabs::before { content: ""; background: white; position: absolute; inset: 7px 50% 7px 7px; border-radius: inherit; transition: transform .3s var(--ease) }
+.tabs:has(button:last-child[aria-selected=true])::before { transform: translateX(100%) }
 .tabs button { position: relative; width: 165px; height: 52px; border-radius: 90px; color: #70716f; transition: color .25s }
-.tabs button[aria-pressed=true] { color: #191919 }
-.scene { display: grid; grid-template-columns: 41.8% 1fr; border: 1px solid #e9e9ed }
+.tabs button[aria-selected=true] { color: #191919 }
+.scene { display: grid; grid-template-columns: 41.7526% 1fr; border: 1px solid #e9e9ed }
 .scene-copy { background: white; padding: 11.3%; display: flex; flex-direction: column; justify-content: center }
 .scene-copy h3 { font-size: 32px; line-height: 1.5; letter-spacing: -.4px }
 .scene-copy p { font-size: 17px; line-height: 1.65; margin-top: 28px; color: #757575 }
-.scene-copy .camera-mode { margin: 28px 0 0; align-self: flex-start; width: min(344px,100%) }
-.camera-mode button { flex: 1; width: auto; font-size: clamp(14px,1.3vw,16px) }
-.camera-mode::before { background: var(--purple) }
-.camera-mode button[aria-pressed=true] { color: white }
 @media (min-width: 1101px) { .scene-copy p { min-height: 84px } }
-.scene-art { position: relative; align-self: center; aspect-ratio: 790/670; container-type: inline-size }
-.call, .inset { position: absolute; aspect-ratio: 16/9; border-radius: 2.5cqw; overflow: hidden; box-shadow: 0 12px 27px #15163124 }
-.call { width: 73%; left: 7.8%; top: 17% }
-/* Both camera assets contain two stacked frames. Use only the first one. */
-:is(.call,.inset,.compare) img:is([src$="SocialCallYourCamera.webp"],[src$="FriendRemoteCamera.webp"]) { object-position: center top }
-.caller,.inset img { width: 100%; height: 100%; object-fit: cover }
-.guest { position: absolute; width: 17%; height: 25%; top: 4%; right: 2.6%; overflow: hidden; border: 2px solid white; border-radius: 1.4cqw }
-.guest img { height: 200%; width: 100%; object-fit: cover }
-.live, .badge { position: absolute; display: flex; align-items: center; border-radius: 50px; color: white; line-height: 1.45 }
-.live { top: 4%; left: 2.6%; background: #f92850; font-size: 1.65cqw; font-weight: bold; padding: .5cqw 1.1cqw }
-.live::before,.broadcast .badge::before { content: ""; width: .6em; height: .6em; background: white; border-radius: 50%; margin-right: .5em }
-.controls { position: absolute; bottom: 6%; left: 45%; transform: translateX(-50%); display: flex; gap: 1.3cqw }
-.controls img { background: #120e1cb0; padding: 1.1cqw; width: 4.8cqw; height: 4.8cqw; border-radius: 99px; object-fit: contain }
-.controls img:last-child { background: #fb324d; width: 6.8cqw }
-.inset { width: 40.5%; bottom: 17%; right: 7.8%; transition: transform .3s var(--ease) }
+.scene-art { position: relative; align-self: center; aspect-ratio: 791/670; container-type: inline-size }
+.call, .inset { position: absolute; aspect-ratio: 16/9; border-radius: 2.02cqw; overflow: hidden; box-shadow: 0 10px 26px #0e183324 }
+.call { width: 72.82%; left: 7.84%; top: 17.16% }
+.scene-art img { width: 100%; height: 100%; object-fit: cover }
+.scene-art img[src$="social-original.webp"] { object-position: right }
+.inset { width: 40.46%; bottom: 17.31%; right: 7.71%; transition: transform .3s var(--ease); box-shadow: 0 12px 28px #0e18332b }
 .inset:hover { transform: translateY(-4px) }
-.inset .badge { top: 5%; left: 3%; font-size: 1.75cqw; padding: .6cqw 1.6cqw }
-
+.inset .badge { top: 4.44%; left: 2.5%; font-size: 1.77cqw; padding: .89cqw 2.02cqw }
+.inset:focus-visible { outline-offset: 3px }
 /* Original and result, sharing the same frame */
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
 .media { position: relative; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: var(--surface); isolation: isolate }
 .compare { user-select: none; -webkit-user-select: none }
-.compare :is(img,video),.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.compare > img,.result > img,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
-.badge { top: 20px; left: 20px; font-size: 14px; padding: 7px 14px; font-weight: 500; background: #12121db5 }
+.reference { position: absolute; right: 2.41%; bottom: 4.28%; width: 14.46%; aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
+.reference img { width: 100%; transform: translateY(-3.33%) }
+.reference img[src$="portrait-reference.jpg"] { width: 172.5%; transform: translate(-20.78%,.1%) }
+.badge { position: absolute; color: white; border-radius: 50px; line-height: 1.43; top: 20px; left: 20px; font-size: 14px; padding: 7px 16px; font-weight: 500; background: #0c1221a8 }
 .right { left: auto; right: 20px }
 .divider { position: absolute; inset: 0 auto 0 var(--split); width: 2px; transform: translateX(-50%); background: white }
 .divider i {
@@ -183,9 +173,8 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .home-footer .brand, .home-footer h2 { color: var(--text) }
 .home-socials { display: flex; gap: 10px }
 .home-socials a { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #e8e8ec }
-.home-socials svg { display: block }
 .home-socials a:hover { background: #d9d7f3 }
-.home-footer-columns { display: grid; grid-template-columns: repeat(5,1fr); width: 700px; gap: 12px }
+.home-footer-columns { display: grid; grid-template-columns: repeat(4,1fr); width: 560px }
 .home-footer h2 { font: bold 16px/1 "DM Sans",sans-serif; letter-spacing: .5px }
 .home-footer-columns a { display: block; font-size: 14px; line-height: 1; margin-top: 24px }
 .home-footer-columns a:hover { color: var(--purple) }
@@ -209,7 +198,9 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .hero .button { padding-inline: 16px; font-size: 14px }
   .hero .actions { gap: 12px }
   .backdrop { object-position: 37% center }
-  .navigation { gap: 30px; padding-inline: 4%; height: 76px }
+  .navigation summary { padding-inline: 4px; font-size: 14px }
+  .navigation nav { gap: 12px }
+  .navigation { gap: 18px; padding-inline: 4%; height: 76px }
   .button { min-height: 46px; padding-inline: 22px; font-size: 15px }
   .features h3 { font-size: 24px; line-height: 1.3 }
   .scene-copy { padding: 36px }
@@ -229,7 +220,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 @media (max-width: 840px) {
   :root { --width: calc(100% - 48px) }
   .navigation, .navigation.fixed { height: 68px; gap: 20px }
-  .navigation .button { margin-left: auto; min-height: 40px }
+  .navigation .button { margin-left: auto; min-width: 0; min-height: 40px }
   .brand { font-size: 23px; gap: 6px }
   .brand img { width: 30px; height: 30px }
   .toggle { width: 32px; height: 44px; display: grid; align-content: center; justify-content: center; gap: 5px }
@@ -239,7 +230,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .open .toggle::after { transform: translateY(-7px) rotate(-45deg) }
   .navigation nav { display: none }
   .open nav { display: block; position: absolute; top: 100%; inset-inline: 0; padding: 8px 5% 24px; background: white; box-shadow: 0 14px 30px #2625421a; max-height: 75svh; overflow: auto }
-  .navigation summary { justify-content: space-between }
+  .navigation summary { justify-content: space-between; padding: 12px 8px; font-size: 16px }
   .navigation details div { box-shadow: none; position: static; padding: 0 }
   .hero { padding: 76px 4% 32px; min-height: 424px }
   .hero p { width: 31vw; font-size: 14px; margin-block: 14px 20px }
@@ -267,7 +258,6 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .api-examples { grid-template-columns: 1fr }
   .api-preview { width: min(100%,520px); margin: 28px auto 0 }
   .api-list p { max-width: 92% }
-  #tips .panel { padding: 26px }
   #download { min-height: 340px }
 }
 @media (max-width: 680px) {
@@ -292,15 +282,12 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .tabs { padding: 5px; margin-block: 18px 22px }
   .tabs::before { inset: 5px 50% 5px 5px }
   .demo > .tabs button { width: min(132px,41vw); font-size: 14px; height: 40px }
-  .scene-copy .camera-mode { margin-top: 18px }
-  .camera-mode button { height: 40px; font-size: 13px }
   .scene-copy { padding: 22px }
   .scene-copy p { font-size: 15px; margin-top: 10px }
   .scene-art { aspect-ratio: 1.25 }
   .call { width: 84%; left: 5% }
   .inset { width: 48%; right: 5% }
-  .live,.inset .badge { font-size: 2.4cqw }
-  .guest { border-width: 1px }
+  .inset .badge { font-size: 2.4cqw }
   .features .pair { gap: 32px }
   .steps { padding: 24px 18px }
   .steps li { padding-left: 48px }
@@ -321,20 +308,6 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .hero .button { padding-inline: 14px }
 }
 
-/* Scroll-linked rise on supporting browsers. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .questions details:not(:focus-within) {
-      animation: faq-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 33%;
-    }
-    @keyframes faq-rise {
-      from { opacity: 0; translate: 0 32px }
-      to { opacity: 1; translate: 0 0 }
-    }
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *,*::before,*::after { animation: none !important; transition: none !important }

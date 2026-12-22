@@ -3,7 +3,7 @@
 const one = (selector, root = document) => root.querySelector(selector);
 const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const ease = 'cubic-bezier(.2,.7,.25,1)';
+const ease = 'cubic-bezier(.2,.7,.2,1)';
 
 function rise(el, y = 12, duration = 700, delay = 0) {
   if (reduced.matches) return;
@@ -43,57 +43,61 @@ function bindNavigation() {
 }
 
 function bindScenes() {
-  const tabs = all('.demo > .tabs button');
-  const modes = all('.camera-mode button');
-  const inset = one('.inset');
-  const scenes = [
-    {
-      description: one('.scene-copy p').textContent,
-      feeds: ['LiveRedFeltMonster', 'YourCameraPinkHairOriginal'],
-      labels: ['Red felt monster waving', 'Original caller waving'],
-      guest: 'FriendRemoteCamera'
-    },
-    {
-      description: 'Switch between your camera and FaceNow to see how the blue felt character follows your expressions during a meeting.',
-      feeds: ['FaceNowOnBlueFeltLady', 'FriendRemoteCamera'],
-      labels: ['Blue felt character in a meeting', 'Original meeting guest'],
-      guest: 'SocialCallYourCamera'
-    }
-  ];
-  let index = 0;
-  let original = 0;
-  function render() {
-    const scene = scenes[index];
-    modes.forEach((button, i) => button.setAttribute('aria-pressed', i === 1 - original));
-    const source = name => '../assets/site/' + name + '.webp';
-    one('.caller').src = source(scene.feeds[original]);
-    one('.caller').alt = scene.labels[original];
-    one('.guest img').src = source(scene.guest);
-    one('img', inset).src = source(scene.feeds[1 - original]);
-    one('.badge', inset).textContent = original ? 'FaceNow' : 'Original';
-    inset.setAttribute('aria-pressed', Boolean(original));
-    rise(one('.call'), 8, 360);
-    rise(inset, 10, 410, 60);
+  const tabs = all('.tabs [role=tab]');
+  const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+  function reveal(panel) {
+    rise(one('.scene-copy p', panel), 12, 850);
+    rise(one('.call', panel), 20, 1100);
+    rise(one('.inset', panel), 20, 1100, 180);
   }
-  tabs.forEach((tab, i) => tab.onclick = () => {
-    if (index === i) return;
-    tabs.forEach(item => item.setAttribute('aria-pressed', item === tab));
-    index = i;
-    original = 0;
-    one('.scene-copy h3').textContent = tab.textContent;
-    one('.scene-copy p').textContent = scenes[i].description;
-    rise(one('.scene-copy'), 8, 320);
-    render();
+  function select(index) {
+    if (!panels[index].hidden) return;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', i === index);
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+    reveal(panels[index]);
+  }
+  tabs.forEach((tab, i) => {
+    tab.onclick = () => select(i);
+    tab.onkeydown = event => {
+      const next = {
+        ArrowLeft: (i + tabs.length - 1) % tabs.length,
+        ArrowRight: (i + 1) % tabs.length,
+        Home: 0, End: tabs.length - 1
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
+      tabs[next].focus();
+    };
+    const panel = panels[i];
+    const inset = one('.inset', panel);
+    const call = one('.call', panel);
+    const camera = one('img', inset);
+    const result = one('img', call);
+    const description = result.alt;
+    inset.onclick = () => {
+      const original = inset.getAttribute('aria-pressed') === 'false';
+      // Move the loaded images without fetching them again.
+      call.append(original ? camera : result);
+      inset.prepend(original ? result : camera);
+      camera.alt = original ? 'Original camera' : '';
+      result.alt = original ? '' : description;
+      one('.badge', inset).textContent = original ? 'FaceNow' : 'Original';
+      inset.setAttribute('aria-pressed', original);
+      rise(call, 8, 380);
+      rise(inset, 10, 420, 60);
+    };
   });
-  modes.forEach((button, i) => button.onclick = () => {
-    if (original === 1 - i) return;
-    original = 1 - i;
-    render();
-  });
-  inset.onclick = () => {
-    original = 1 - original;
-    render();
-  };
+  const firstView = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    firstView.disconnect();
+    panels.forEach(panel => all('img', panel).forEach(img => img.loading = 'eager'));
+    reveal(panels.find(panel => !panel.hidden));
+  }, {threshold: .15});
+  firstView.observe(one('.demo'));
 }
 
 function bindComparisons() {
@@ -142,20 +146,69 @@ function bindDetails() {
 }
 
 function bindMotion() {
-  const observer = new IntersectionObserver(entries => {
+  const once = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
       if (!isIntersecting) continue;
-      observer.unobserve(target);
-      if (target.matches('.questions') && CSS.supports('animation-timeline: view()')) continue;
-      const sequence = target.matches('.steps, .pair, .scene-art, .questions');
-      if (sequence) {
-        Array.from(target.children).forEach((el, i) => rise(el, 20, 850, i * (target.matches('.questions') ? 45 : 120)));
+      once.unobserve(target);
+      if (target.matches('.steps, .pair')) {
+        Array.from(target.children).forEach((el, i) => rise(el, 20, 850, i * 120));
       } else {
-        rise(target, target.matches('.heading, h2') ? 32 : 12, 800);
+        rise(target, 12, 1000);
       }
     }
-  }, {rootMargin: '0px 0px -4% 0px'});
-  all('.heading,.tabs,.scene-art,.pair,.steps,.wrap > h2,.api-intro,.api-examples,.questions,#download .actions').forEach(el => observer.observe(el));
+  }, {rootMargin: '0px 0px -6% 0px'});
+  all('.tabs,.steps,.pair,#download .actions').forEach(el => once.observe(el));
+
+  // Follow the Try&Buy reveal from 94% to 48% of the viewport.
+  const targets = all('.hero-copy,.heading,.scene-art,.wrap > h2,.api-intro,.api-examples,.questions details')
+    .map(el => ({el, offset: 0, opacity: 1}));
+  const smooth = t => {
+    const x = Math.min(1, Math.max(0, t));
+    return x * x * (3 - 2 * x);
+  };
+  let pending = 0, last = 0;
+  function schedule() {
+    if (!pending && !document.hidden) pending = requestAnimationFrame(update);
+  }
+  function update(now) {
+    pending = 0;
+    const height = innerHeight;
+    const progress = !last || reduced.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 160);
+    last = now;
+    // Read all positions before updating transforms to avoid forced layouts.
+    const positions = targets.map(({el, offset}) => {
+      if (reduced.matches || el.hidden || el.contains(document.activeElement)) return [1, 0];
+      const rect = el.getBoundingClientRect();
+      if (!rect.height) return [1, 0];
+      // On phones, finish the reveal by the time the whole camera is visible.
+      const distance = innerWidth <= 840 && el.matches('.scene-art')
+        ? Math.min(height * .46, rect.height * .65)
+        : height * .46;
+      const enter = smooth((height * .94 - rect.top + offset) / distance);
+      const exit = smooth((rect.bottom - offset + height * .12) / (height * .24));
+      return [enter * exit, 32 * (exit - enter)];
+    });
+    targets.forEach((state, i) => {
+      const [opacity, offset] = positions[i];
+      if (state.opacity === opacity && state.offset === offset) return;
+      state.opacity += (opacity - state.opacity) * progress;
+      state.offset += (offset - state.offset) * progress;
+      if (Math.abs(opacity - state.opacity) < .001 && Math.abs(offset - state.offset) < .05) {
+        state.opacity = opacity;
+        state.offset = offset;
+      } else schedule();
+      state.el.style.opacity = state.opacity;
+      state.el.style.translate = '0 ' + state.offset + 'px';
+    });
+  }
+  const sizes = new ResizeObserver(schedule);
+  all('.wrap, .scene-art, .questions details').forEach(el => sizes.observe(el));
+  for (const type of ['scroll', 'resize', 'focusin', 'focusout', 'pageshow']) {
+    window.addEventListener(type, schedule, {passive: true});
+  }
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener('change', schedule);
+  schedule();
 }
 
 bindNavigation();

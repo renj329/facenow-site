@@ -12,19 +12,19 @@
   <meta property="og:title" content="Real-Time Face Swap for Video Calls | FaceNow">
   <meta property="og:description" content="Swap your face, or your whole look, live on Zoom, Google Meet, WhatsApp and more. FaceNow turns one reference image into a real-time virtual camera.">
   <meta property="og:url" content="https://renj329.github.io/facenow-site/preview/">
-  <meta property="og:image" content="https://renj329.github.io/facenow-site/assets/site/HeroGroupVideoCall.webp">
+  <meta property="og:image" content="https://renj329.github.io/facenow-site/preview/media/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=1">
-  <script defer src="app.js?v=1"></script>
+  <link rel="stylesheet" href="styles.css?v=dec22-2">
+  <script defer src="app.js?v=dec22-2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="navigation">
-    <a class="brand" href="#main"><img src="../assets/facenow.png" alt="" width="36" height="36">FaceNow</a>
+    <a class="brand" href="#main"><img src="../assets/facenow.png" alt="" width="38" height="38">FaceNow</a>
     <nav aria-label="Main navigation" id="menu">
       <details><summary>Model</summary><div><a href="https://platform.xmax.ai/model">Xmax X2.1</a></div></details>
-      <details><summary>Products</summary><div><a href="https://renj329.github.io/trybuy-site/">Try &amp; Buy</a><a href="https://xmax.ai/xlive/">XLive</a></div></details>
+      <details><summary>Related Products</summary><div><a href="https://renj329.github.io/trybuy-site/">Try &amp; Buy</a><a href="https://xmax.ai/xlive/">XLive</a></div></details>
       <details><summary>Platform</summary><div><a href="https://platform.xmax.ai/">Start Building</a><a href="https://arena.xmax.ai/">StreamArena</a><a href="https://xmax.ai/contact-us/">Contact Us</a></div></details>
       <details><summary>English</summary><div><span aria-current="true">English</span></div></details>
     </nav>
@@ -33,7 +33,7 @@
   </header>
   <main id="main">
     <section class="hero">
-      <img class="backdrop" fetchpriority="high" src="../assets/site/HeroGroupVideoCall.webp" alt="Five playful characters on a FaceNow group call">
+      <img class="backdrop" fetchpriority="high" src="media/hero.webp" alt="Five playful characters on a FaceNow group call">
       <div class="hero-copy">
         <h1>Swap Your Face Live<br>on Any Video Call</h1>
         <p>Upload one image and become that character on camera, face, hair and outfit included. FaceNow follows your expressions in real time in any video call app.</p>
@@ -42,28 +42,33 @@
     </section>
     <section class="wrap demo" id="demo">
       <div class="heading"><h2>Try a Real-Time Face Swap Mid-Call</h2><p>Turn FaceNow on mid-call. Your new look talks, smiles and nods along with you.</p></div>
-      <div class="tabs" role="group" aria-label="Call type">
-        <button aria-pressed="true">Social Call</button><button aria-pressed="false">Work Meeting</button>
+      <div class="tabs" role="tablist" aria-label="Call type">
+        <button role="tab" id="social-tab" aria-selected="true" aria-controls="social">Social Call</button>
+        <button role="tab" id="meeting-tab" aria-selected="false" aria-controls="meeting" tabindex="-1">Work Meeting</button>
       </div>
-      <div class="scene panel">
-        <div class="scene-copy" aria-live="polite">
+      <div class="scene panel" role="tabpanel" id="social" aria-labelledby="social-tab">
+        <div class="scene-copy">
           <h3>Social Call</h3>
-          <p>Switch between your camera and FaceNow to see how the red felt monster mirrors your smile and wave.</p>
-          <div class="tabs camera-mode" role="group" aria-label="Camera mode">
-            <button aria-pressed="false">Your Camera</button><button aria-pressed="true">FaceNow On</button>
-          </div>
+          <p>Switch between your camera and FaceNow to see how the orange puppet mirrors your smile and peace sign.</p>
         </div>
         <div class="scene-art">
-          <div class="call">
-            <img loading="lazy" src="../assets/site/LiveRedFeltMonster.webp" alt="Red felt monster waving" class="caller">
-            <span class="live">Live</span>
-            <div class="guest"><img loading="lazy" src="../assets/site/FriendRemoteCamera.webp" alt="Friend on the call"></div>
-            <div class="controls" aria-hidden="true">
-              <img src="../assets/site/MicrophoneMaterial.svg" alt=""><img src="../assets/site/CameraMaterial.svg" alt=""><img src="../assets/site/EndCallMaterial.svg" alt="">
-            </div>
-          </div>
-          <button class="inset" aria-label="Switch between the original camera and FaceNow" aria-pressed="false">
-            <img loading="lazy" src="../assets/site/YourCameraPinkHairOriginal.webp" alt=""><span class="badge">Original</span>
+          <div class="call"><img loading="lazy" src="media/social-call.jpg" alt="An orange puppet making a peace sign on a four-way call with friends"></div>
+          <button class="inset" aria-label="Show original camera" aria-pressed="false">
+            <img loading="lazy" src="media/social-original.webp" alt="">
+            <span class="badge">Original</span>
+          </button>
+        </div>
+      </div>
+      <div class="scene panel" role="tabpanel" id="meeting" aria-labelledby="meeting-tab" hidden>
+        <div class="scene-copy">
+          <h3>Work Meeting</h3>
+          <p>Switch between your camera and FaceNow to see how the pink-haired alien follows your gestures in a team meeting.</p>
+        </div>
+        <div class="scene-art">
+          <div class="call"><img loading="lazy" src="media/meeting-call.webp" alt="A pink-haired alien presenting to three colleagues on a team call"></div>
+          <button class="inset" aria-label="Show original camera" aria-pressed="false">
+            <img loading="lazy" src="media/meeting-original.webp" alt="">
+            <span class="badge">Original</span>
           </button>
         </div>
       </div>
@@ -72,23 +77,27 @@
       <div class="heading"><h2>Become Any Character on Camera</h2><a class="button bold" href="#download">Download FaceNow</a></div>
       <div class="pair">
         <article>
-          <div class="compare media" style="--split:54%">
-            <img loading="lazy" src="../assets/site/SocialCallYourCamera.webp" alt="">
-            <div class="result"><img loading="lazy" src="../assets/site/LiveRedFeltMonster.webp" alt=""></div>
+          <div class="compare media" style="--split:54.5%">
+            <img loading="lazy" src="media/wave-original.webp" alt="">
+            <div class="result"><img loading="lazy" src="media/wave-result.webp" alt="">
+              <span class="reference"><img src="media/wave-reference.jpg" alt="Character reference" loading="lazy"></span>
+            </div>
             <span class="badge">Original Camera</span><span class="badge right">With FaceNow</span>
             <span class="divider"><i></i></span>
-            <input type="range" min="0" max="100" aria-label="Waving caller and red felt monster — original percentage" value="54">
+            <input type="range" min="0" max="100" step="0.5" aria-label="Waving caller and yellow-haired character — original percentage" value="54.5">
           </div>
           <h3>Your Whole Look Changes From One Image</h3>
           <p>Upload one reference image and FaceNow changes your face, hair and outfit together. Play an anime heroine or an original character with no 3D model and no motion capture.</p>
         </article>
         <article>
           <div class="compare media" style="--split:50%">
-            <img loading="lazy" src="../assets/site/FriendRemoteCamera.webp" alt="">
-            <div class="result"><img loading="lazy" src="../assets/site/FaceNowOnBlueFeltLady.webp" alt=""></div>
+            <img loading="lazy" src="media/portrait-original.webp" alt="">
+            <div class="result"><img loading="lazy" src="media/portrait-result.webp" alt="">
+              <span class="reference"><img src="media/portrait-reference.jpg" alt="Character reference" loading="lazy"></span>
+            </div>
             <span class="badge">Original Camera</span><span class="badge right">With FaceNow</span>
             <span class="divider"><i></i></span>
-            <input type="range" min="0" max="100" aria-label="Meeting guest and blue felt character — original percentage" value="50">
+            <input type="range" min="0" max="100" step="0.5" aria-label="Smiling caller and pink-haired character — original percentage" value="50">
           </div>
           <h3>Works Live in Any Video Call App</h3>
           <p>Your expressions and movements carry through live with low latency, so it is a performance, not a filter. FaceNow is a virtual camera, so it works in Zoom, Google Meet, WhatsApp, WeChat and any app that lets you pick a camera.</p>
@@ -152,11 +161,10 @@
     </section>
   </main>
   <footer class="home-footer"><div class="home-container"><div class="home-footer-main">
-    <div class="home-footer-brand"><a class="brand" href="#main"><img src="../assets/facenow.png" alt="" width="36" height="36">FaceNow</a><p>Real-time face swap for the video calls you already make.</p><nav aria-label="Xmax social media" class="home-socials"><a href="https://x.com/XmaxAIOfficial" target="_blank" rel="noopener noreferrer" aria-label="X"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#000"><path fill-rule="evenodd" d="M2 3H7.7L13 10.05L19.06 3H21.28L14.04 11.43L22 22H16.3L10.64 14.5L4.2 22H2L9.6 13.12ZM5.32 4.65L17.13 20.35H18.68L6.88 4.65Z"/></svg></a><a href="https://www.youtube.com/@XmaxAIOffical" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#000"><path fill="none" stroke="black" stroke-width="1.8" d="M12 4.7C5 4.7 3.6 4.95 2.7 6.6C1.9 8.1 1.9 15.9 2.7 17.4C3.6 19.05 5 19.3 12 19.3S20.4 19.05 21.3 17.4C22.1 15.9 22.1 8.1 21.3 6.6C20.4 4.95 19 4.7 12 4.7Z"/><path d="M9.8 9.7Q9.8 8.8 10.6 9.25L15.05 11.58Q15.8 12 15.05 12.42L10.6 14.75Q9.8 15.2 9.8 14.3Z"/></svg></a><a href="https://www.instagram.com/xmaxaiofficial?gwpx=MXJ2ajJpc2FqdGtkdQ%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#000"><rect x="3" y="3" width="18" height="18" rx="4.8" stroke="black" stroke-width="1.8" fill="none"/><circle stroke="black" stroke-width="1.8" fill="none" cx="12" cy="12" r="4"/><circle cx="17.35" cy="6.65" r="1.05"/></svg></a><a href="https://www.tiktok.com/@xmax.ai?_r=1&amp;_t=ZS-9BdHnUnxFVI" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="#000"><path d="M13.15 2.25H16A5.65 5.65 0 0 0 21.5 7.75V10.6A8.3 8.3 0 0 1 16 8.55V15.6A6.25 6.25 0 1 1 9.75 9.35H10.25V12.25A3.4 3.4 0 1 0 13.15 15.6Z"/></svg></a></nav></div>
+    <div class="home-footer-brand"><a class="brand" href="#main"><img src="../assets/facenow.png" alt="" width="38" height="38">FaceNow</a><p>Real-time face swap for the video calls you already make.</p><nav aria-label="Xmax social media" class="home-socials"><a href="https://x.com/XmaxAIOfficial" target="_blank" rel="noopener noreferrer" aria-label="X"><img src="media/x.svg" width="20" height="20" alt=""></a><a href="https://www.youtube.com/@XmaxAIOffical" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><img src="media/youtube.svg" width="20" height="20" alt=""></a><a href="https://www.instagram.com/xmaxaiofficial?gwpx=MXJ2ajJpc2FqdGtkdQ%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><img src="media/instagram.svg" width="20" height="20" alt=""></a><a href="https://www.tiktok.com/@xmax.ai?_r=1&amp;_t=ZS-9BdHnUnxFVI" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><img src="media/tiktok.svg" width="20" height="20" alt=""></a></nav></div>
     <div class="home-footer-columns">
       <section><h2>Products</h2><a href="https://renj329.github.io/trybuy-site/">Try &amp; Buy</a><a href="https://xmax.ai/xlive/">XLive</a></section>
       <section><h2>Platform</h2><a href="https://platform.xmax.ai/">API Platform</a><a href="https://arena.xmax.ai/">StreamArena</a></section>
-      <section><h2>Resources</h2><a href="#compare">Features</a></section>
       <section><h2>Company</h2><a href="https://xmax.ai/">Xmax AI</a><a href="https://xmax.ai/contact-us/">Contact Us</a></section>
       <section><h2>Legal</h2><a href="https://xmax.ai/docs/resources/terms">Terms of Use</a><a href="https://xmax.ai/docs/resources/privacy">Privacy Policy</a></section>
     </div></div>
