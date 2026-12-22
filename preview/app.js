@@ -46,10 +46,6 @@ function bindNavigation() {
 function bindScenes() {
   const tabs = all('.tabs [role=tab]');
   const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
-  function reveal(panel) {
-    rise(one('.scene-copy p', panel), 12, 850);
-    rise(one('.call', panel), 20, 1100);
-  }
   function select(index) {
     if (!panels[index].hidden) return;
     tabs.forEach((tab, i) => {
@@ -57,8 +53,11 @@ function bindScenes() {
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
-    firstView.unobserve(one('.scene-art', panels[index]));
-    reveal(panels[index]);
+    // The first scroll reveal handles panels that haven't entered yet.
+    const copy = one('.scene-copy', panels[index]);
+    const art = one('.scene-art', panels[index]);
+    if (!copy.classList.contains('waiting')) rise(copy, 12, 850);
+    if (!art.classList.contains('waiting')) rise(art, 20, 1100);
   }
   tabs.forEach((tab, i) => {
     tab.onclick = () => select(i);
@@ -74,15 +73,6 @@ function bindScenes() {
       tabs[next].focus();
     };
   });
-  // Observe the media itself so the animation cannot finish above the fold.
-  const firstView = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      firstView.unobserve(entry.target);
-      reveal(entry.target.closest('.scene'));
-    }
-  });
-  panels.forEach(panel => firstView.observe(one('.scene-art', panel)));
 }
 
 function bindComparisons() {
@@ -164,85 +154,41 @@ function bindDetails() {
 }
 
 function bindMotion() {
-  // Titles and the surfaces beneath them follow the same scroll curve.
-  // Move a row as a unit. On narrow screens each stacked card has its own start.
-  const stacked = matchMedia('(max-width: 680px)');
-  const groups = all('.hero-copy, .heading, .pair, .pair article, .steps, #faq h2, .questions details, .download-copy, #developers header, .api-examples')
-    .map(el => ({
-      el, offset: 0, opacity: 1,
-      row: el.matches('.pair'), card: el.matches('.pair article')
-    }));
+  // Only the trigger follows the viewport. A small scroll reversal must not
+  // reverse a heading or leave it half transparent when scrolling stops.
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting, boundingClientRect} of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      target.classList.remove('waiting');
+      if (boundingClientRect.top < 0 || target.matches(':focus-within')) continue;
 
-  const smooth = t => {
-    const x = Math.min(1, Math.max(0, t));
-    return x * x * (3 - 2 * x);
-  };
-  let pending = 0, last = 0, started = false;
-  function schedule() {
-    if (pending || document.hidden) return;
-    last = performance.now() - 16;
-    pending = requestAnimationFrame(update);
-  }
-  function update(now) {
-    pending = 0;
-    if (document.hidden) return;
-    const height = innerHeight;
-    const progress = !started || reduced.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 160);
-    last = now;
-    started = true;
-    const positions = groups.map(({el, row, card, offset}) => {
-      if (reduced.matches || (row && stacked.matches) || (card && !stacked.matches)
-          || el.matches(':has(:focus-visible)')) return [1, 0];
-      const rect = el.getBoundingClientRect();
-      // Remove our own translation before measuring the natural scroll position.
-      const enter = smooth((height * .94 - rect.top + offset) / (height * .46));
-      const exit = smooth((rect.bottom - offset + height * .12) / (height * .24));
-      return [enter * exit, 32 * (exit - enter)];
-    });
-    let moving = false;
-    groups.forEach((state, i) => {
-      const [opacity, offset] = positions[i];
-      if (state.opacity === opacity && state.offset === offset) return;
-      state.opacity += (opacity - state.opacity) * progress;
-      state.offset += (offset - state.offset) * progress;
-      if (Math.abs(opacity - state.opacity) < .001 && Math.abs(offset - state.offset) < .05) {
-        state.opacity = opacity;
-        state.offset = offset;
-      } else moving = true;
-      state.el.style.opacity = state.opacity === 1 ? '' : state.opacity;
-      state.el.style.translate = state.offset ? '0 ' + state.offset + 'px' : '';
-    });
-    if (moving) pending = requestAnimationFrame(update);
-  }
-
-  const sizes = new ResizeObserver(schedule);
-  groups.forEach(({el}) => sizes.observe(el));
-  sizes.observe(one('.demo'));
-  for (const type of ['scroll', 'resize', 'focusin', 'focusout', 'pageshow']) {
-    window.addEventListener(type, schedule, {passive: true});
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      cancelAnimationFrame(pending);
-      pending = 0;
-    } else schedule();
-  });
-  reduced.addEventListener('change', schedule);
-  document.fonts.ready.then(schedule);
-  update(performance.now());
-
-  // The tab strip and its supporting copy enter once, like the reference site.
-  const intro = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio < .1) continue;
-      intro.unobserve(entry.target);
-      entry.target.classList.remove('waiting');
-      rise(entry.target, 12, 1000);
+      if (target.matches('.heading, #faq h2, #download h2, #api-title')) {
+        rise(target, 12, 850);
+      } else if (target.matches('.scene-art')) {
+        rise(target, 20, 1100, 100);
+      } else if (target.matches('.tabs, .scene-copy, .api-intro, #download .actions')) {
+        rise(target, 12, 1000, 100);
+      } else {
+        rise(target, 20, 850, 100);
+      }
     }
-  }, {threshold: .1});
-  all('.demo .heading p, .tabs').forEach(el => {
-    if (!reduced.matches) el.classList.add('waiting');
-    intro.observe(el);
+  }, {rootMargin: '0px 0px -' + Math.round(innerHeight * .06) + 'px 0px'});
+
+  const targets = all('.heading, .tabs, .scene:not([hidden]) .scene-copy, .scene:not([hidden]) .scene-art, ' +
+    '.pair article, .steps, #faq h2, .questions details, #download h2, #download .actions, #api-title, .api-intro, .api-examples');
+  if (!reduced.matches) {
+    for (const target of targets) {
+      target.classList.add('waiting');
+      observer.observe(target);
+    }
+  }
+
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    observer.disconnect();
+    targets.forEach(target => target.classList.remove('waiting'));
+    document.getAnimations().filter(animation => animation.id === 'rise').forEach(animation => animation.finish());
   });
 }
 
