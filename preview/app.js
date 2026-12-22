@@ -153,9 +153,84 @@ function bindDetails() {
   }
 }
 
-function bindMotion() {
-  // Only the trigger follows the viewport. A small scroll reversal must not
-  // reverse a heading or leave it half transparent when scrolling stops.
+function bindHeadingMotion() {
+  const headings = all('.hero-copy, .heading, #faq h2, #download h2, #api-title')
+    .map(el => ({el, opacity: 1, y: 0}));
+  let frame = 0, lastTime = 0, started = false;
+
+  // Use layout coordinates, never the position produced by the animation.
+  function measure() {
+    for (const state of headings) {
+      let top = 0;
+      for (let node = state.el; node; node = node.offsetParent) top += node.offsetTop;
+      state.top = top;
+      state.bottom = top + state.el.offsetHeight;
+    }
+    schedule();
+  }
+
+  function smooth(value) {
+    const t = Math.max(0, Math.min(value, 1));
+    return t * t * (3 - 2 * t);
+  }
+
+  function update(now) {
+    frame = 0;
+    if (document.hidden) return;
+    const height = innerHeight;
+    const scroll = scrollY;
+    const dt = Math.max(0, Math.min(64, now - lastTime));
+    const blend = started ? 1 - Math.exp(-dt / 160) : 1;
+    lastTime = now;
+    started = true;
+    let moving = false;
+    for (const state of headings) {
+      const {el, top, bottom} = state;
+      const show = reduced.matches || el.matches(':focus-visible, :has(:focus-visible)');
+      // Try&Buy fades up between 94% and 48% of the viewport and out at the top.
+      const enter = show ? 1 : smooth((height * .94 - (top - scroll)) / (height * .46));
+      const exit = show ? 1 : smooth((bottom - scroll + height * .12) / (height * .24));
+      const opacity = enter * exit;
+      const y = 32 * (exit - enter);
+      if (state.opacity === opacity && state.y === y) continue;
+      state.opacity += (opacity - state.opacity) * blend;
+      state.y += (y - state.y) * blend;
+      if (show || (Math.abs(opacity - state.opacity) < .001 && Math.abs(y - state.y) < .05)) {
+        state.opacity = opacity;
+        state.y = y;
+      } else moving = true;
+      el.style.opacity = state.opacity === 1 ? '' : state.opacity;
+      el.style.translate = state.y ? '0 ' + state.y + 'px' : '';
+    }
+    if (moving) frame = requestAnimationFrame(update);
+  }
+
+  function schedule() {
+    if (frame || document.hidden) return;
+    lastTime = performance.now() - 16;
+    frame = requestAnimationFrame(update);
+  }
+
+  const sizes = new ResizeObserver(measure);
+  all('main > section').forEach(section => sizes.observe(section));
+  headings.forEach(({el}) => sizes.observe(el));
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', measure);
+  window.addEventListener('pageshow', measure);
+  document.addEventListener('focusin', schedule);
+  document.addEventListener('focusout', schedule);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else measure();
+  });
+  reduced.addEventListener('change', schedule);
+  document.fonts.ready.then(measure);
+  measure();
+}
+
+function bindContentMotion() {
   const observer = new IntersectionObserver(entries => {
     for (const {target, isIntersecting, boundingClientRect} of entries) {
       if (!isIntersecting) continue;
@@ -163,9 +238,7 @@ function bindMotion() {
       target.classList.remove('waiting');
       if (boundingClientRect.top < 0 || target.matches(':focus-within')) continue;
 
-      if (target.matches('.heading, #faq h2, #download h2, #api-title')) {
-        rise(target, 12, 850);
-      } else if (target.matches('.scene-art')) {
+      if (target.matches('.scene-art')) {
         rise(target, 20, 1100, 100);
       } else if (target.matches('.tabs, .scene-copy, .api-intro, #download .actions')) {
         rise(target, 12, 1000, 100);
@@ -175,8 +248,8 @@ function bindMotion() {
     }
   }, {rootMargin: '0px 0px -' + Math.round(innerHeight * .06) + 'px 0px'});
 
-  const targets = all('.heading, .tabs, .scene:not([hidden]) .scene-copy, .scene:not([hidden]) .scene-art, ' +
-    '.pair article, .steps, #faq h2, .questions details, #download h2, #download .actions, #api-title, .api-intro, .api-examples');
+  const targets = all('.tabs, .scene:not([hidden]) .scene-copy, .scene:not([hidden]) .scene-art, ' +
+    '.pair article, .steps, .questions details, #download .actions, .api-intro, .api-examples');
   if (!reduced.matches) {
     for (const target of targets) {
       target.classList.add('waiting');
@@ -197,4 +270,5 @@ bindScenes();
 bindComparisons();
 bindApiCarousel();
 bindDetails();
-bindMotion();
+bindHeadingMotion();
+bindContentMotion();
