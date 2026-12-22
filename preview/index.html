@@ -15,8 +15,8 @@
   <meta property="og:image" content="https://renj329.github.io/facenow-site/preview/media/hero.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=dec22-2">
-  <script defer src="app.js?v=dec22-2"></script>
+  <link rel="stylesheet" href="styles.css?v=source-3">
+  <script defer src="app.js?v=source-3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -28,7 +28,7 @@
       <details><summary>Platform</summary><div><a href="https://platform.xmax.ai/">Start Building</a><a href="https://arena.xmax.ai/">StreamArena</a><a href="https://xmax.ai/contact-us/">Contact Us</a></div></details>
       <details><summary>English</summary><div><span aria-current="true">English</span></div></details>
     </nav>
-    <a class="button" href="#download">Try Now</a>
+    <a class="button download" href="#download">Download FaceNow</a>
     <button class="toggle" type="button" aria-label="Toggle navigation" aria-controls="menu" aria-expanded="false"><span></span></button>
   </header>
   <main id="main">
@@ -37,7 +37,7 @@
       <div class="hero-copy">
         <h1>Swap Your Face Live<br>on Any Video Call</h1>
         <p>Upload one image and become that character on camera, face, hair and outfit included. FaceNow follows your expressions in real time in any video call app.</p>
-        <div class="actions"><a class="button bold" href="#download">Download</a><a class="button white bold" href="https://xmax.ai/facenow/guide/">Read the Guide</a></div>
+        <div class="actions"><a class="button download" href="#download">Download FaceNow</a><a class="button white bold" href="https://xmax.ai/facenow/guide/">Read the Guide</a></div>
       </div>
     </section>
     <section class="wrap demo" id="demo">
@@ -49,37 +49,31 @@
       <div class="scene panel" role="tabpanel" id="social" aria-labelledby="social-tab">
         <div class="scene-copy">
           <h3>Social Call</h3>
-          <p>Switch between your camera and FaceNow to see how the orange puppet mirrors your smile and peace sign.</p>
+          <p>Turn FaceNow on and show up as a felt puppet. It copies your grin, your peace sign and every reaction as your friends laugh along.</p>
+          <a class="button download" href="#download">Download FaceNow</a>
         </div>
         <div class="scene-art">
           <div class="call"><img loading="lazy" src="media/social-call.jpg" alt="An orange puppet making a peace sign on a four-way call with friends"></div>
-          <button class="inset" aria-label="Show original camera" aria-pressed="false">
-            <img loading="lazy" src="media/social-original.webp" alt="">
-            <span class="badge">Original</span>
-          </button>
         </div>
       </div>
       <div class="scene panel" role="tabpanel" id="meeting" aria-labelledby="meeting-tab" hidden>
         <div class="scene-copy">
           <h3>Work Meeting</h3>
-          <p>Switch between your camera and FaceNow to see how the pink-haired alien follows your gestures in a team meeting.</p>
+          <p>Switch from your camera to FaceNow mid-meeting. The alien look follows every word, nod and hand gesture while the call keeps going.</p>
+          <a class="button download" href="#download">Download FaceNow</a>
         </div>
         <div class="scene-art">
           <div class="call"><img loading="lazy" src="media/meeting-call.webp" alt="A pink-haired alien presenting to three colleagues on a team call"></div>
-          <button class="inset" aria-label="Show original camera" aria-pressed="false">
-            <img loading="lazy" src="media/meeting-original.webp" alt="">
-            <span class="badge">Original</span>
-          </button>
         </div>
       </div>
     </section>
     <section class="wrap features" id="compare">
-      <div class="heading"><h2>Become Any Character on Camera</h2><a class="button bold" href="#download">Download FaceNow</a></div>
+      <div class="heading"><h2>Become Any Character on Camera</h2><a class="button download" href="#download">Download FaceNow</a></div>
       <div class="pair">
         <article>
           <div class="compare media" style="--split:54.5%">
             <img loading="lazy" src="media/wave-original.webp" alt="">
-            <div class="result"><img loading="lazy" src="media/wave-result.webp" alt="">
+            <div class="result"><img loading="lazy" src="media/wave-character.webp" alt="">
               <span class="reference"><img src="media/wave-reference.jpg" alt="Character reference" loading="lazy"></span>
             </div>
             <span class="badge">Original Camera</span><span class="badge right">With FaceNow</span>
@@ -127,35 +121,39 @@
         <details><summary>Is FaceNow free?<span aria-hidden="true">+</span></summary><p>FaceNow uses Xmax credits. Check the credits section in the app or the Xmax Platform for your balance and current pricing.</p></details>
       </div>
     </section>
-    <section class="wrap" id="download">
-      <h2>Try a New Face on Your Next Call</h2>
-      <div class="actions"><a class="button" href="https://cdn-xmaxai-overseas-1256661457.cos.accelerate.myqcloud.com/facenow/FaceNow.exe?V=1.9.0&amp;t=1215">Download for Windows</a><a class="button white" href="https://cdn-xmaxai-overseas-1256661457.cos.accelerate.myqcloud.com/facenow/FaceNow.dmg?V=1.9.0">Download for macOS</a></div>
+    <section id="download">
+      <div class="download-copy">
+        <h2>Try a New Face on Your Next Call</h2>
+        <div class="actions"><a class="button download" href="https://cdn-xmaxai-overseas-1256661457.cos.accelerate.myqcloud.com/facenow/FaceNow.exe?V=1.9.0&amp;t=1215">Download for Windows</a><a class="button white" href="https://cdn-xmaxai-overseas-1256661457.cos.accelerate.myqcloud.com/facenow/FaceNow.dmg?V=1.9.0">Download for macOS</a></div>
+      </div>
     </section>
     <section class="wrap" id="developers">
-      <h2 id="api-title">Build a Face Swap Camera Like FaceNow</h2>
+      <header>
+        <h2 id="api-title">Build a Face Swap Camera Like FaceNow</h2>
         <div class="api-intro">
           <p>FaceNow runs on the Xmax real-time video API. Build the same live face and character swap into your own video call, camera or social app.</p>
           <a class="button" href="https://platform.xmax.ai/">Get Your API Key →</a>
         </div>
-        <div class="api-examples">
+      </header>
+      <div class="api-examples">
           <div class="api-list">
             <details name="api-example" open>
-              <summary aria-controls="api-call">Real-time video in and out</summary>
-              <p>Character swap in a social call.</p>
+              <summary aria-controls="api-call">Character Filters for Video Call Apps</summary>
+              <p>Let users turn on a character mid-call in your meeting or chat app. The character follows their expressions as they talk, with no extra hardware.</p>
             </details>
             <details name="api-example">
-              <summary aria-controls="api-camera">One reference image per character</summary>
-              <p>New look in a work meeting.</p>
+              <summary aria-controls="api-chat">Avatar Video Chat for Social and Dating Apps</summary>
+              <p>Let people meet face to face as a character first and reveal their real face when they feel ready. The live expressions keep the chat feeling personal.</p>
             </details>
             <details name="api-example">
-              <summary aria-controls="api-social">JavaScript SDK for web apps</summary>
-              <p>FaceNow in a video call.</p>
+              <summary aria-controls="api-host">Virtual Hosts for Brands and Classes</summary>
+              <p>Put a brand mascot or a friendly character in front of the camera for live shopping, online classes or support calls. One reference image is enough to create it.</p>
             </details>
           </div>
           <div class="api-preview panel">
-            <img loading="lazy" id="api-call" src="../assets/site/VideoCallBlueFeltCharacter.webp" alt="A blue felt character on a video call">
-            <img loading="lazy" id="api-camera" hidden src="../assets/site/camera.webp" alt="FaceNow camera preview">
-            <img loading="lazy" id="api-social" hidden src="../assets/site/social-app.webp" alt="FaceNow in a social app">
+            <img loading="lazy" id="api-call" src="media/api-call.webp" alt="A caller using a fox character filter">
+            <img loading="lazy" id="api-chat" hidden src="media/api-chat.webp" alt="An avatar in a social video chat">
+            <img loading="lazy" id="api-host" hidden src="media/api-host.webp" alt="A virtual host teaching an astronomy class">
           </div>
         </div>
     </section>

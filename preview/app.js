@@ -7,8 +7,9 @@ const ease = 'cubic-bezier(.2,.7,.2,1)';
 
 function rise(el, y = 12, duration = 700, delay = 0) {
   if (reduced.matches) return;
+  el.getAnimations().filter(a => a.id === 'rise').forEach(a => a.cancel());
   el.animate([{opacity: 0, translate: '0 ' + y + 'px'}, {opacity: 1, translate: '0 0'}],
-    {duration, delay, easing: ease, fill: 'backwards'});
+    {id: 'rise', duration, delay, easing: ease, fill: 'backwards'});
 }
 
 function bindNavigation() {
@@ -48,7 +49,6 @@ function bindScenes() {
   function reveal(panel) {
     rise(one('.scene-copy p', panel), 12, 850);
     rise(one('.call', panel), 20, 1100);
-    rise(one('.inset', panel), 20, 1100, 180);
   }
   function select(index) {
     if (!panels[index].hidden) return;
@@ -57,6 +57,7 @@ function bindScenes() {
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
+    firstView.unobserve(one('.scene-art', panels[index]));
     reveal(panels[index]);
   }
   tabs.forEach((tab, i) => {
@@ -72,32 +73,16 @@ function bindScenes() {
       select(next);
       tabs[next].focus();
     };
-    const panel = panels[i];
-    const inset = one('.inset', panel);
-    const call = one('.call', panel);
-    const camera = one('img', inset);
-    const result = one('img', call);
-    const description = result.alt;
-    inset.onclick = () => {
-      const original = inset.getAttribute('aria-pressed') === 'false';
-      // Move the loaded images without fetching them again.
-      call.append(original ? camera : result);
-      inset.prepend(original ? result : camera);
-      camera.alt = original ? 'Original camera' : '';
-      result.alt = original ? '' : description;
-      one('.badge', inset).textContent = original ? 'FaceNow' : 'Original';
-      inset.setAttribute('aria-pressed', original);
-      rise(call, 8, 380);
-      rise(inset, 10, 420, 60);
-    };
   });
-  const firstView = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    firstView.disconnect();
-    panels.forEach(panel => all('img', panel).forEach(img => img.loading = 'eager'));
-    reveal(panels.find(panel => !panel.hidden));
-  }, {threshold: .15});
-  firstView.observe(one('.demo'));
+  // Observe the media itself so the animation cannot finish above the fold.
+  const firstView = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      firstView.unobserve(entry.target);
+      reveal(entry.target.closest('.scene'));
+    }
+  });
+  panels.forEach(panel => firstView.observe(one('.scene-art', panel)));
 }
 
 function bindComparisons() {
@@ -122,7 +107,7 @@ function bindDetails() {
   for (const item of all('.questions details')) {
     const title = one('summary', item);
     let transition;
-    let expanded = false;
+    let expanded = item.open;
     title.onclick = event => {
       event.preventDefault();
       expanded = !expanded;
@@ -135,7 +120,7 @@ function bindDetails() {
       item.open = true;
       const to = expanded ? item.offsetHeight : title.offsetHeight + 1;
       item.style.overflow = 'hidden';
-      transition = item.animate([{height: from + 'px'}, {height: to + 'px'}], {duration: 320, easing: ease});
+      transition = item.animate([{height: from + 'px'}, {height: to + 'px'}], {duration: 300, easing: ease});
       transition.onfinish = () => {
         item.open = expanded;
         item.style.overflow = '';
@@ -146,49 +131,43 @@ function bindDetails() {
 }
 
 function bindMotion() {
-  const once = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) continue;
-      once.unobserve(target);
-      if (target.matches('.steps, .pair')) {
-        Array.from(target.children).forEach((el, i) => rise(el, 20, 850, i * 120));
-      } else {
-        rise(target, 12, 1000);
-      }
-    }
-  }, {rootMargin: '0px 0px -6% 0px'});
-  all('.tabs,.steps,.pair,#download .actions').forEach(el => once.observe(el));
+  // Titles and the surfaces beneath them follow the same scroll curve.
+  // Move a row as a unit. On narrow screens each stacked card has its own start.
+  const stacked = matchMedia('(max-width: 680px)');
+  const groups = all('.hero-copy, .heading, .pair, .pair article, .steps, #faq h2, .questions details, .download-copy, #developers header, .api-examples')
+    .map(el => ({
+      el, offset: 0, opacity: 1,
+      row: el.matches('.pair'), card: el.matches('.pair article')
+    }));
 
-  // Follow the Try&Buy reveal from 94% to 48% of the viewport.
-  const targets = all('.hero-copy,.heading,.scene-art,.wrap > h2,.api-intro,.api-examples,.questions details')
-    .map(el => ({el, offset: 0, opacity: 1}));
   const smooth = t => {
     const x = Math.min(1, Math.max(0, t));
     return x * x * (3 - 2 * x);
   };
-  let pending = 0, last = 0;
+  let pending = 0, last = 0, started = false;
   function schedule() {
-    if (!pending && !document.hidden) pending = requestAnimationFrame(update);
+    if (pending || document.hidden) return;
+    last = performance.now() - 16;
+    pending = requestAnimationFrame(update);
   }
   function update(now) {
     pending = 0;
+    if (document.hidden) return;
     const height = innerHeight;
-    const progress = !last || reduced.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 160);
+    const progress = !started || reduced.matches ? 1 : 1 - Math.exp(-Math.min(now - last, 64) / 160);
     last = now;
-    // Read all positions before updating transforms to avoid forced layouts.
-    const positions = targets.map(({el, offset}) => {
-      if (reduced.matches || el.hidden || el.contains(document.activeElement)) return [1, 0];
+    started = true;
+    const positions = groups.map(({el, row, card, offset}) => {
+      if (reduced.matches || (row && stacked.matches) || (card && !stacked.matches)
+          || el.matches(':has(:focus-visible)')) return [1, 0];
       const rect = el.getBoundingClientRect();
-      if (!rect.height) return [1, 0];
-      // On phones, finish the reveal by the time the whole camera is visible.
-      const distance = innerWidth <= 840 && el.matches('.scene-art')
-        ? Math.min(height * .46, rect.height * .65)
-        : height * .46;
-      const enter = smooth((height * .94 - rect.top + offset) / distance);
+      // Remove our own translation before measuring the natural scroll position.
+      const enter = smooth((height * .94 - rect.top + offset) / (height * .46));
       const exit = smooth((rect.bottom - offset + height * .12) / (height * .24));
       return [enter * exit, 32 * (exit - enter)];
     });
-    targets.forEach((state, i) => {
+    let moving = false;
+    groups.forEach((state, i) => {
       const [opacity, offset] = positions[i];
       if (state.opacity === opacity && state.offset === offset) return;
       state.opacity += (opacity - state.opacity) * progress;
@@ -196,19 +175,42 @@ function bindMotion() {
       if (Math.abs(opacity - state.opacity) < .001 && Math.abs(offset - state.offset) < .05) {
         state.opacity = opacity;
         state.offset = offset;
-      } else schedule();
-      state.el.style.opacity = state.opacity;
-      state.el.style.translate = '0 ' + state.offset + 'px';
+      } else moving = true;
+      state.el.style.opacity = state.opacity === 1 ? '' : state.opacity;
+      state.el.style.translate = state.offset ? '0 ' + state.offset + 'px' : '';
     });
+    if (moving) pending = requestAnimationFrame(update);
   }
+
   const sizes = new ResizeObserver(schedule);
-  all('.wrap, .scene-art, .questions details').forEach(el => sizes.observe(el));
+  groups.forEach(({el}) => sizes.observe(el));
+  sizes.observe(one('.demo'));
   for (const type of ['scroll', 'resize', 'focusin', 'focusout', 'pageshow']) {
     window.addEventListener(type, schedule, {passive: true});
   }
-  document.addEventListener('visibilitychange', schedule);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(pending);
+      pending = 0;
+    } else schedule();
+  });
   reduced.addEventListener('change', schedule);
-  schedule();
+  document.fonts.ready.then(schedule);
+  update(performance.now());
+
+  // The tab strip and its supporting copy enter once, like the reference site.
+  const intro = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .1) continue;
+      intro.unobserve(entry.target);
+      entry.target.classList.remove('waiting');
+      rise(entry.target, 12, 1000);
+    }
+  }, {threshold: .1});
+  all('.demo .heading p, .tabs').forEach(el => {
+    if (!reduced.matches) el.classList.add('waiting');
+    intro.observe(el);
+  });
 }
 
 bindNavigation();
