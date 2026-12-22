@@ -92,18 +92,51 @@ function bindComparisons() {
   }
 }
 
-function bindDetails() {
-  for (const item of all('.api-list details')) {
-    item.addEventListener('toggle', () => {
-      if (!item.open) return;
-      for (const other of all('.api-list details')) {
-        if (other !== item) other.open = false;
-      }
-      const id = one('summary', item).getAttribute('aria-controls');
-      all('.api-preview img').forEach(image => image.hidden = image.id !== id);
-      rise(one('p', item), 6, 260);
-    });
+function bindApiCarousel() {
+  const section = one('.api-examples');
+  const items = all('.api-list details', section);
+  const images = all('.api-preview img', section);
+  const playback = one('.api-playback', section);
+  let active = items.findIndex(item => item.open);
+  let inView = false;
+  let timer;
+
+  function schedule() {
+    clearTimeout(timer);
+    playback.hidden = reduced.matches;
+    if (!inView || document.hidden || reduced.matches || playback.ariaPressed === 'true') return;
+    timer = setTimeout(() => select((active + 1) % items.length), 5000);
   }
+
+  function select(index) {
+    const item = items[index];
+    const id = one('summary', item).getAttribute('aria-controls');
+    items.forEach(other => other.open = other === item);
+    images.forEach(image => image.setAttribute('aria-hidden', image.id !== id));
+    active = index;
+    schedule();
+  }
+
+  items.forEach((item, index) => {
+    one('summary', item).onclick = event => {
+      event.preventDefault();
+      select(index);
+    };
+  });
+  playback.onclick = () => {
+    playback.ariaPressed = playback.ariaPressed === 'true' ? 'false' : 'true';
+    schedule();
+  };
+  const observer = new IntersectionObserver(entries => {
+    inView = entries.at(-1).intersectionRatio >= .2;
+    schedule();
+  }, {threshold: .2});
+  observer.observe(section);
+  document.addEventListener('visibilitychange', schedule);
+  reduced.addEventListener('change', schedule);
+}
+
+function bindDetails() {
   for (const item of all('.questions details')) {
     const title = one('summary', item);
     let transition;
@@ -216,5 +249,6 @@ function bindMotion() {
 bindNavigation();
 bindScenes();
 bindComparisons();
+bindApiCarousel();
 bindDetails();
 bindMotion();

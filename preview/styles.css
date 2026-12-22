@@ -86,7 +86,6 @@ p { color: #62646d }
 h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.044em; line-height: 1.234375 }
 .hero p { width: min(29vw,510px); color: white; margin: 26px 0 44px; line-height: 2 }
 
-@keyframes appear { from { opacity: 0; transform: translateY(12px) } }
 
 /* Call scenes */
 .demo .heading p { width: 507px; max-width: 40%; color: #757575 }
@@ -106,7 +105,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 /* Original and result, sharing the same frame */
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
 .media { position: relative; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: var(--surface); isolation: isolate }
-.compare { user-select: none; -webkit-user-select: none }
+.compare { --split: 50%; user-select: none; -webkit-user-select: none }
 .compare > img,.result > img,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
 .reference { position: absolute; right: 2.41%; bottom: 4.28%; width: 14.46%; aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
@@ -146,9 +145,29 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .api-examples { margin-top: 64px }
 .api-intro p { max-width: 640px; color: #737373 }
 .api-examples { display: grid; grid-template-columns: 46.8% 44.7%; justify-content: space-between; align-items: center }
-.api-preview { aspect-ratio: 1 }
-.api-preview img { width: 100%; height: 100%; object-fit: cover; animation: appear .4s var(--ease) }
+.api-preview { aspect-ratio: 1; position: relative }
+.api-preview img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transition: opacity .4s var(--ease), visibility 0s;
+}
+.api-preview img[aria-hidden="true"] { visibility: hidden; opacity: 0; transition-delay: 0s, .4s }
+.api-playback {
+  position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%;
+  background: #14141db3; display: grid; place-items: center; transition: opacity .2s;
+}
+.api-playback::before { content: ""; width: 6px; height: 14px; border-inline: 4px solid white }
+.api-playback[aria-pressed="true"]::before { width: 0; height: 0; border: 8px solid transparent; border-left: 13px solid white; border-right: 0; margin-left: 3px }
+@media (hover: hover) {
+  .api-preview:not(:hover) .api-playback[aria-pressed="false"]:not(:focus-visible) { opacity: 0 }
+}
 .api-list details { border-bottom: 1px solid #ddd }
+@supports (interpolate-size: allow-keywords) {
+  .api-list details::details-content {
+    interpolate-size: allow-keywords; height: 0; overflow: clip; overflow-clip-margin: 20px; opacity: 0;
+    transition: height .32s var(--ease), opacity .25s, content-visibility .32s allow-discrete;
+  }
+  .api-list details[open]::details-content { height: auto; opacity: 1 }
+}
 .api-list summary,.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 500 }
 .api-list summary { font-size: 24px; line-height: 30px; padding-block: 48px; letter-spacing: -.02em }
 .api-list summary::after { content: "+"; width: 40px; height: 40px; flex-shrink: 0; background: #f2f2f2; border-radius: 50%; display: grid; place-items: center }
