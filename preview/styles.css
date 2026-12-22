@@ -340,6 +340,3 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   :root { scroll-behavior: auto }
   *,*::before,*::after { animation: none !important; transition: none !important }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .waiting:not(:focus-within) { opacity: 0 }
-}

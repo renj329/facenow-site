@@ -53,11 +53,9 @@ function bindScenes() {
       tab.tabIndex = i === index ? 0 : -1;
       panels[i].hidden = i !== index;
     });
-    // The first scroll reveal handles panels that haven't entered yet.
-    const copy = one('.scene-copy', panels[index]);
-    const art = one('.scene-art', panels[index]);
-    if (!copy.classList.contains('waiting')) rise(copy, 12, 850);
-    if (!art.classList.contains('waiting')) rise(art, 20, 1100);
+    // Keep tab-switch animations on the children so they don't override scroll motion.
+    for (const child of all('.scene-copy > *', panels[index])) rise(child, 12, 850);
+    rise(one('.call', panels[index]), 20, 1100);
   }
   tabs.forEach((tab, i) => {
     tab.onclick = () => select(i);
@@ -153,18 +151,25 @@ function bindDetails() {
   }
 }
 
-function bindHeadingMotion() {
-  const headings = all('.hero-copy, .heading, #faq h2, #download h2, #api-title')
+function bindScrollMotion() {
+  const stacked = matchMedia('(max-width: 840px)');
+  const targets = all('.hero-copy, .heading, .tabs, .scene-copy, .scene-art, .pair article, .steps, ' +
+    '#faq h2, .questions details, #download h2, #download .actions, #api-title, .api-intro, .api-list, .api-preview')
     .map(el => ({el, opacity: 1, y: 0}));
   let frame = 0, lastTime = 0, started = false;
 
   // Use layout coordinates, never the position produced by the animation.
   function measure() {
-    for (const state of headings) {
+    for (const state of targets) {
+      const {el} = state;
+      state.hidden = !el.offsetParent;
+      if (state.hidden) continue;
+      // The API text and image form one row on desktop, but enter separately on phones.
+      const anchor = !stacked.matches && el.matches('.api-list, .api-preview') ? el.parentElement : el;
       let top = 0;
-      for (let node = state.el; node; node = node.offsetParent) top += node.offsetTop;
+      for (let node = anchor; node; node = node.offsetParent) top += node.offsetTop;
       state.top = top;
-      state.bottom = top + state.el.offsetHeight;
+      state.bottom = top + anchor.offsetHeight;
     }
     schedule();
   }
@@ -184,9 +189,11 @@ function bindHeadingMotion() {
     lastTime = now;
     started = true;
     let moving = false;
-    for (const state of headings) {
+    const focus = document.querySelector(':focus-visible');
+    for (const state of targets) {
+      if (state.hidden) continue;
       const {el, top, bottom} = state;
-      const show = reduced.matches || el.matches(':focus-visible, :has(:focus-visible)');
+      const show = reduced.matches || el.contains(focus);
       // Try&Buy fades up between 94% and 48% of the viewport and out at the top.
       const enter = show ? 1 : smooth((height * .94 - (top - scroll)) / (height * .46));
       const exit = show ? 1 : smooth((bottom - scroll + height * .12) / (height * .24));
@@ -213,7 +220,7 @@ function bindHeadingMotion() {
 
   const sizes = new ResizeObserver(measure);
   all('main > section').forEach(section => sizes.observe(section));
-  headings.forEach(({el}) => sizes.observe(el));
+  targets.forEach(({el}) => sizes.observe(el));
   window.addEventListener('scroll', schedule, {passive: true});
   window.addEventListener('resize', measure);
   window.addEventListener('pageshow', measure);
@@ -225,44 +232,14 @@ function bindHeadingMotion() {
       frame = 0;
     } else measure();
   });
-  reduced.addEventListener('change', schedule);
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) {
+      document.getAnimations().filter(animation => animation.id === 'rise').forEach(animation => animation.finish());
+    }
+    schedule();
+  });
   document.fonts.ready.then(measure);
   measure();
-}
-
-function bindContentMotion() {
-  const observer = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting, boundingClientRect} of entries) {
-      if (!isIntersecting) continue;
-      observer.unobserve(target);
-      target.classList.remove('waiting');
-      if (boundingClientRect.top < 0 || target.matches(':focus-within')) continue;
-
-      if (target.matches('.scene-art')) {
-        rise(target, 20, 1100, 100);
-      } else if (target.matches('.tabs, .scene-copy, .api-intro, #download .actions')) {
-        rise(target, 12, 1000, 100);
-      } else {
-        rise(target, 20, 850, 100);
-      }
-    }
-  }, {rootMargin: '0px 0px -' + Math.round(innerHeight * .06) + 'px 0px'});
-
-  const targets = all('.tabs, .scene:not([hidden]) .scene-copy, .scene:not([hidden]) .scene-art, ' +
-    '.pair article, .steps, .questions details, #download .actions, .api-intro, .api-examples');
-  if (!reduced.matches) {
-    for (const target of targets) {
-      target.classList.add('waiting');
-      observer.observe(target);
-    }
-  }
-
-  reduced.addEventListener('change', () => {
-    if (!reduced.matches) return;
-    observer.disconnect();
-    targets.forEach(target => target.classList.remove('waiting'));
-    document.getAnimations().filter(animation => animation.id === 'rise').forEach(animation => animation.finish());
-  });
 }
 
 bindNavigation();
@@ -270,5 +247,4 @@ bindScenes();
 bindComparisons();
 bindApiCarousel();
 bindDetails();
-bindHeadingMotion();
-bindContentMotion();
+bindScrollMotion();
