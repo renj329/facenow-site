@@ -58,7 +58,11 @@ p { color: #62646d }
   padding-inline: 5.21%; z-index: 5; color: white;
 }
 .navigation.fixed, .navigation.open { position: fixed; background: white; color: var(--text); box-shadow: 0 1px 0 #1613300e }
-.navigation.fixed { height: 76px; animation: enter .28s var(--ease) }
+.navigation.fixed {
+  height: 76px;
+  padding-inline: calc((100% - var(--width)) / 2);
+  animation: enter .28s var(--ease);
+}
 @keyframes enter { from { opacity: 0; transform: translateY(-12px) } }
 .brand { display: inline-flex; gap: 12px; align-items: center; font-weight: 650; letter-spacing: -.81px; font-size: 27px; line-height: 41px }
 .brand img { background: white; border-radius: 26%; object-fit: cover; object-position: left }
@@ -81,7 +85,8 @@ p { color: #62646d }
   position: relative; isolation: isolate; display: flex; align-items: center;
   min-height: clamp(680px,51.615vw,1300px); padding: 3.65% 5.21% 0; color: white; background: #51556c;
 }
-.backdrop, .hero::after { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; object-fit: cover; object-position: 65% center }
+.backdrop, .hero::after { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1 }
+.backdrop { object-fit: cover; object-position: 65% bottom }
 .hero::after { content: ""; background: linear-gradient(90deg,#0b102138,#0b10213d 28%,transparent 39%) }
 h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.044em; line-height: 1.234375 }
 .hero p { width: min(29vw,510px); color: white; margin: 26px 0 44px; line-height: 2 }
@@ -104,12 +109,12 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 
 /* Original and result, sharing the same frame */
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
-.media { position: relative; aspect-ratio: 16/9; border-radius: 24px; overflow: hidden; background: var(--surface); isolation: isolate }
+.media { position: relative; aspect-ratio: 16/9; border-radius: 32px; overflow: hidden; background: var(--surface); isolation: isolate }
 .compare { --split: 50%; user-select: none; -webkit-user-select: none }
 .compare > img,.result > img,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
 .reference { position: absolute; right: 2.41%; bottom: 4.28%; width: 14.46%; aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
-.reference img { width: 100%; transform: translateY(-3.33%) }
+.reference img { width: 100% }
 .reference img[src$="portrait-reference.jpg"] { width: 172.5%; transform: translate(-20.78%,.1%) }
 .badge { position: absolute; color: white; border-radius: 50px; line-height: 1.43; top: 20px; left: 20px; font-size: 14px; padding: 7px 16px; font-weight: 500; background: #0c1221a8 }
 .right { left: auto; right: 20px }
@@ -204,6 +209,10 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .steps h3 { font-size: 22px; line-height: 1.35 }
   .api-list summary { padding-block: 32px }
 }
+@media (max-width: 1220px) {
+  .navigation nav { gap: 16px }
+  .navigation summary { padding-inline: 8px }
+}
 @media (max-width: 1100px) {
   :root { --width: calc(100% - 64px) }
   .wrap { padding-block: 76px }
@@ -213,7 +222,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .hero h1 { font-size: 3.55vw }
   .hero .button { padding-inline: 12px; font-size: 13px }
   .hero .actions { gap: 12px }
-  .backdrop { object-position: 37% center }
+  .backdrop { object-position: 37% bottom }
   .navigation .button { padding-inline: 12px; font-size: 14px }
   .navigation summary { padding-inline: 4px; font-size: 14px }
   .navigation nav { gap: 12px }
@@ -234,9 +243,15 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .home-footer-brand { width: 100% }
   .home-footer-brand p { margin-block: 12px 16px }
 }
+@media (min-width: 841px) and (max-width: 900px) {
+  .navigation { gap: 12px }
+  .navigation nav { gap: 8px }
+  .navigation summary { padding-inline: 1px }
+}
 @media (max-width: 840px) {
   :root { --width: calc(100% - 48px) }
-  .navigation, .navigation.fixed { height: 68px; gap: 20px }
+  .navigation, .navigation.fixed { height: 68px }
+  .navigation { gap: 20px }
   .navigation .button { margin-left: auto; min-width: 0; min-height: 40px }
   .brand { font-size: 23px; gap: 6px }
   .brand img { width: 30px; height: 30px }
