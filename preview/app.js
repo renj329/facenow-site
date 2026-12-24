@@ -73,55 +73,142 @@ function bindScenes() {
   });
 }
 
-function bindComparisons() {
+// Share the visibility and pause state across both sides of a comparison.
+function bindPlayback(frame, update) {
+  let button = one('.playback', frame);
+  if (!button) {
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'playback';
+    button.setAttribute('aria-label', 'Pause video');
+    frame.append(button);
+  }
+  let visible = false;
+  let paused = reduced.matches;
+  button.hidden = false;
+  function refresh() {
+    button.setAttribute('aria-pressed', paused);
+    update(visible && !document.hidden && !paused);
+  }
+  button.onclick = () => {
+    paused = !paused;
+    refresh();
+  };
+  reduced.addEventListener('change', () => {
+    paused = reduced.matches;
+    refresh();
+  });
+  document.addEventListener('visibilitychange', refresh);
+  new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    refresh();
+  }).observe(frame);
+  refresh();
+  return () => {
+    paused = true;
+    refresh();
+  };
+}
+
+function playVideo(video, pause) {
+  video.play().catch(error => {
+    if (error.name !== 'AbortError') pause();
+  });
+}
+
+function bindVideos() {
+  for (const frame of all('.hero, .call')) {
+    const video = one('video', frame);
+    const pause = bindPlayback(frame, active => {
+      if (active) playVideo(video, pause);
+      else video.pause();
+    });
+  }
+
   for (const frame of all('.compare')) {
     const slider = one('input', frame);
     slider.oninput = () => frame.style.setProperty('--split', slider.value + '%');
+    const videos = all('video', frame);
+    const [original, result] = videos;
+    let active = false;
+    const stop = () => videos.forEach(video => video.pause());
+    function playPair() {
+      if (!active || videos.some(video => video.readyState < 3 || video.seeking)) return;
+      videos.forEach(video => playVideo(video, pause));
+    }
+    const pause = bindPlayback(frame, enabled => {
+      active = enabled;
+      if (!active) return stop();
+      videos.forEach(video => video.preload = 'auto');
+      playPair();
+    });
+    for (const video of videos) {
+      video.addEventListener('canplay', playPair);
+      video.addEventListener('seeked', playPair);
+      video.addEventListener('waiting', () => {
+        if (video.readyState < 3) stop();
+      });
+      // The two exports can differ by a frame. Restart at the first end.
+      video.addEventListener('ended', () => {
+        if (!video.ended) return;
+        stop();
+        videos.forEach(clip => clip.currentTime = 0);
+      });
+    }
+    original.addEventListener('timeupdate', () => {
+      if (!active || original.paused || result.paused || result.seeking) return;
+      if (Math.abs(result.currentTime - original.currentTime) > .065) {
+        result.currentTime = original.currentTime;
+      }
+    });
   }
 }
 
 function bindApiCarousel() {
   const section = one('.api-examples');
   const items = all('.api-list details', section);
-  const images = all('.api-preview img', section);
-  const playback = one('.api-playback', section);
+  const preview = one('.api-preview', section);
+  const videos = all('video', preview);
   let active = items.findIndex(item => item.open);
-  let inView = false;
+  let playing = false;
   let timer;
 
-  function schedule() {
+  function update() {
     clearTimeout(timer);
-    playback.hidden = reduced.matches;
-    if (!inView || document.hidden || reduced.matches || playback.ariaPressed === 'true') return;
-    timer = setTimeout(() => select((active + 1) % items.length), 5000);
+    timer = 0;
+    videos.forEach((video, i) => {
+      if (playing && i === active) playVideo(video, pause);
+      else video.pause();
+    });
   }
 
   function select(index) {
     const item = items[index];
-    const id = one('summary', item).getAttribute('aria-controls');
+    if (index === active) return;
     items.forEach(other => other.open = other === item);
-    images.forEach(image => image.setAttribute('aria-hidden', image.id !== id));
+    videos.forEach((video, i) => video.setAttribute('aria-hidden', i !== index));
     active = index;
-    schedule();
+    if (videos[active].readyState) videos[active].currentTime = 0;
+    update();
   }
 
+  const pause = bindPlayback(preview, enabled => {
+    playing = enabled;
+    update();
+  });
+  videos.forEach((video, i) => {
+    video.addEventListener('playing', () => {
+      if (playing && i === active && !timer) {
+        timer = setTimeout(() => select((active + 1) % items.length), 5000);
+      }
+    });
+  });
   items.forEach((item, index) => {
     one('summary', item).onclick = event => {
       event.preventDefault();
       select(index);
     };
   });
-  playback.onclick = () => {
-    playback.ariaPressed = playback.ariaPressed === 'true' ? 'false' : 'true';
-    schedule();
-  };
-  const observer = new IntersectionObserver(entries => {
-    inView = entries.at(-1).intersectionRatio >= .2;
-    schedule();
-  }, {threshold: .2});
-  observer.observe(section);
-  document.addEventListener('visibilitychange', schedule);
-  reduced.addEventListener('change', schedule);
 }
 
 function bindDetails() {
@@ -244,7 +331,7 @@ function bindScrollMotion() {
 
 bindNavigation();
 bindScenes();
-bindComparisons();
+bindVideos();
 bindApiCarousel();
 bindDetails();
 bindScrollMotion();

@@ -105,13 +105,13 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .scene-copy p { font-size: 17px; line-height: 1.65; max-width: 409px; color: #757575; text-wrap: pretty }
 .scene-art { position: relative; min-width: 0; align-self: stretch; overflow: hidden }
 .scene-art::before { content: ""; display: block; padding-top: 56.25% }
-.call, .call img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.call, .call video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 
 /* Original and result, sharing the same frame */
 .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--gap) }
 .media { position: relative; aspect-ratio: 16/9; border-radius: 32px; overflow: hidden; background: var(--surface); isolation: isolate }
 .compare { --split: 50%; user-select: none; -webkit-user-select: none }
-.compare > img,.result > img,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.compare > video,.result > video,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
 .reference { position: absolute; right: 2.41%; bottom: 4.28%; width: 14.46%; aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
 .reference img { width: 100% }
@@ -151,19 +151,20 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .api-intro p { max-width: 640px; color: #737373 }
 .api-examples { display: grid; grid-template-columns: 46.8% 44.7%; justify-content: space-between; align-items: center }
 .api-preview { aspect-ratio: 1; position: relative }
-.api-preview img {
+.api-preview video {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   transition: opacity .4s var(--ease), visibility 0s;
 }
-.api-preview img[aria-hidden="true"] { visibility: hidden; opacity: 0; transition-delay: 0s, .4s }
-.api-playback {
+.api-preview video[aria-hidden="true"] { visibility: hidden; opacity: 0; transition-delay: 0s, .4s }
+.playback {
   position: absolute; right: 16px; bottom: 16px; width: 40px; height: 40px; border-radius: 50%;
   background: #14141db3; display: grid; place-items: center; transition: opacity .2s;
 }
-.api-playback::before { content: ""; width: 6px; height: 14px; border-inline: 4px solid white }
-.api-playback[aria-pressed="true"]::before { width: 0; height: 0; border: 8px solid transparent; border-left: 13px solid white; border-right: 0; margin-left: 3px }
+.compare .playback { left: 16px; right: auto }
+.playback::before { content: ""; width: 6px; height: 14px; border-inline: 4px solid white }
+.playback[aria-pressed="true"]::before { width: 0; height: 0; border: 8px solid transparent; border-left: 13px solid white; border-right: 0; margin-left: 3px }
 @media (hover: hover) {
-  .api-preview:not(:hover) .api-playback[aria-pressed="false"]:not(:focus-visible) { opacity: 0 }
+  :is(.hero,.call,.compare,.api-preview):not(:hover) .playback[aria-pressed="false"]:not(:focus-visible) { opacity: 0 }
 }
 .api-list details { border-bottom: 1px solid #ddd }
 @supports (interpolate-size: allow-keywords) {
@@ -300,6 +301,7 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
   .hero .actions { flex-wrap: wrap }
   .hero .button.download::before { display: block }
   .hero { display: flex; min-height: 0; padding: calc(68px + 62vw) 5% 46px; background: #303346; align-items: start }
+  .hero .playback { top: calc(60px + 64vw - 56px) }
   .backdrop { height: 64vw; top: 60px; object-position: 98% center }
   .hero::after { background: linear-gradient(#303346 60px,transparent 92px, transparent 80%,#303346); height: calc(61px + 64vw) }
   .hero h1 { font-size: clamp(31px,8.8vw,48px) }

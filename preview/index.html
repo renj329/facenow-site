@@ -15,8 +15,8 @@
   <meta property="og:image" content="https://renj329.github.io/facenow-site/preview/media/hero-group.webp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=group-5">
-  <script defer src="app.js?v=scroll-4"></script>
+  <link rel="stylesheet" href="styles.css?v=video-1">
+  <script defer src="app.js?v=video-1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,7 +33,7 @@
   </header>
   <main id="main">
     <section class="hero">
-      <img class="backdrop" fetchpriority="high" src="media/hero-group.webp" alt="Five playful characters on a FaceNow group call">
+      <video class="backdrop" muted playsinline loop preload="none" poster="media/hero-group.webp" src="media/hero-group.mp4" aria-label="Five playful characters on a FaceNow group call"></video>
       <div class="hero-copy">
         <h1>Swap Your Face Live<br>on Any Video Call</h1>
         <p>Upload one image and become that character on camera, face, hair and outfit included. FaceNow follows your expressions in real time in any video call app.</p>
@@ -53,7 +53,7 @@
           <a class="button download" href="#download">Download FaceNow</a>
         </div>
         <div class="scene-art">
-          <div class="call"><img loading="lazy" src="media/social-call.jpg" alt="An orange puppet making a peace sign on a four-way call with friends"></div>
+          <div class="call"><video muted playsinline loop preload="none" poster="media/social-call.jpg" src="media/social-call.mp4" aria-label="An orange puppet making a peace sign on a four-way call with friends"></video></div>
         </div>
       </div>
       <div class="scene panel" role="tabpanel" id="meeting" aria-labelledby="meeting-tab" hidden>
@@ -63,7 +63,7 @@
           <a class="button download" href="#download">Download FaceNow</a>
         </div>
         <div class="scene-art">
-          <div class="call"><img loading="lazy" src="media/meeting-call.webp" alt="A pink-haired alien presenting to three colleagues on a team call"></div>
+          <div class="call"><video muted playsinline loop preload="none" poster="media/meeting-call.webp" src="media/meeting-call.mp4" aria-label="A pink-haired alien presenting to three colleagues on a team call"></video></div>
         </div>
       </div>
     </section>
@@ -72,8 +72,8 @@
       <div class="pair">
         <article>
           <div class="compare media">
-            <img loading="lazy" src="media/wave-original.webp" alt="">
-            <div class="result"><img loading="lazy" src="media/wave-pink.webp" alt="">
+            <video muted playsinline preload="none" poster="media/wave-original.webp" src="media/wave-original.mp4" aria-hidden="true"></video>
+            <div class="result"><video muted playsinline preload="none" poster="media/wave-pink.webp" src="media/wave-pink.mp4" aria-hidden="true"></video>
               <span class="reference"><img src="media/wave-pink-reference.webp" alt="Character reference with pink curls and a green bow tie" loading="lazy"></span>
             </div>
             <span class="badge">Original Camera</span><span class="badge right">With FaceNow</span>
@@ -85,8 +85,8 @@
         </article>
         <article>
           <div class="compare media">
-            <img loading="lazy" src="media/portrait-original.webp" alt="">
-            <div class="result"><img loading="lazy" src="media/portrait-result.webp" alt="">
+            <video muted playsinline preload="none" poster="media/portrait-original.webp" src="media/portrait-original.mp4" aria-hidden="true"></video>
+            <div class="result"><video muted playsinline preload="none" poster="media/portrait-result.webp" src="media/portrait-result.mp4" aria-hidden="true"></video>
               <span class="reference"><img src="media/portrait-reference.jpg" alt="Character reference" loading="lazy"></span>
             </div>
             <span class="badge">Original Camera</span><span class="badge right">With FaceNow</span>
@@ -151,10 +151,10 @@
             </details>
           </div>
           <div class="api-preview panel">
-            <img loading="lazy" id="api-call" src="media/api-filter.webp" alt="A poodle in sunglasses joins a group video call">
-            <img loading="lazy" id="api-chat" aria-hidden="true" src="media/api-social.webp" alt="A woman chatting with a smiling avatar on her phone">
-            <img loading="lazy" id="api-host" aria-hidden="true" src="media/api-classes.webp" alt="A virtual Egyptian queen teaching a class about the pyramids">
-            <button class="api-playback" type="button" aria-label="Pause slideshow" aria-pressed="false" hidden></button>
+            <video id="api-call" muted playsinline loop preload="none" poster="media/api-filter.webp" src="media/api-filter.mp4" aria-label="A poodle in sunglasses joins a group video call"></video>
+            <video id="api-chat" aria-hidden="true" muted playsinline loop preload="none" poster="media/api-social.webp" src="media/api-social.mp4" aria-label="A woman chatting with a smiling avatar on her phone"></video>
+            <video id="api-host" aria-hidden="true" muted playsinline loop preload="none" poster="media/api-classes.webp" src="media/api-classes.mp4" aria-label="A virtual Egyptian queen teaching a class about the pyramids"></video>
+            <button class="api-playback playback" type="button" aria-label="Pause slideshow" aria-pressed="false" hidden></button>
           </div>
         </div>
     </section>
