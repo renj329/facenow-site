@@ -148,7 +148,7 @@ function bindVideos() {
       video.addEventListener('waiting', () => {
         if (video.readyState < 3) stop();
       });
-      // Restart both clips together, even if one ended event arrives first.
+      // The two exports can differ by a frame. Restart at the first end.
       video.addEventListener('ended', () => {
         if (!video.ended) return;
         stop();
@@ -157,7 +157,7 @@ function bindVideos() {
     }
     original.addEventListener('timeupdate', () => {
       if (!active || original.paused || result.paused || result.seeking) return;
-      if (Math.abs(result.currentTime - original.currentTime) > 1 / 30) {
+      if (Math.abs(result.currentTime - original.currentTime) > .065) {
         result.currentTime = original.currentTime;
       }
     });

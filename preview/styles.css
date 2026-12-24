@@ -113,6 +113,10 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .compare { --split: 50%; user-select: none; -webkit-user-select: none }
 .compare > video,.result > video,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
+/* Frame the original clips with fixed offsets. Keep the masks and controls in place. */
+.compare-wave > video { transform: translate(1.15%, -1.5%) scale(1.035) }
+.compare-wave .result > video { transform: translate(-.75%, .6%) scale(1.018) }
+.compare-portrait .result > video { transform: translate(-1.25%, .55%) scale(1.065) }
 /* A 96px square on the 664px card. Keep portrait content out of intrinsic sizing. */
 .reference { position: absolute; right: 2.41%; bottom: 4.28%; width: calc(100% * 96 / 664); aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
 .reference img { position: absolute; left: 0; top: 0; width: 100%; height: 100% }
