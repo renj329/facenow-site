@@ -113,9 +113,10 @@ h1 { font-weight: 600; font-size: clamp(40px,3.33333vw,82px); letter-spacing: -.
 .compare { --split: 50%; user-select: none; -webkit-user-select: none }
 .compare > video,.result > video,.result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
 .result { clip-path: inset(0 0 0 var(--split)) }
-.reference { position: absolute; right: 2.41%; bottom: 4.28%; width: 14.46%; aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
-.reference img { width: 100% }
-.reference img[src$="portrait-reference.jpg"] { width: 172.5%; transform: translate(-20.78%,.1%) }
+/* A 96px square on the 664px card. Keep portrait content out of intrinsic sizing. */
+.reference { position: absolute; right: 2.41%; bottom: 4.28%; width: calc(100% * 96 / 664); aspect-ratio: 1; border-radius: 16.67%; overflow: hidden; background: white }
+.reference img { position: absolute; left: 0; top: 0; width: 100%; height: 100% }
+.reference img[src$="portrait-reference.jpg"] { left: -35.85%; top: .22%; width: 172.5%; height: 230.43% }
 .badge { position: absolute; color: white; border-radius: 50px; line-height: 1.43; top: 20px; left: 20px; font-size: 14px; padding: 7px 16px; font-weight: 500; background: #0c1221a8 }
 .right { left: auto; right: 20px }
 .divider { position: absolute; inset: 0 auto 0 var(--split); width: 2px; transform: translateX(-50%); background: white }
