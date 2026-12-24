@@ -116,6 +116,83 @@ function playVideo(video, pause) {
   });
 }
 
+// Individual decoders may present on different refreshes even with identical
+// playback clocks. Show matching frames together, retaining native playback
+// when frame capture isn't available or the device can't keep up.
+function pairFrames(videos, frameTime, originalStart) {
+  if (!window.VideoFrame || !videos[0].requestVideoFrameCallback) return;
+  const views = videos.map(video => {
+    const canvas = document.createElement('canvas');
+    canvas.hidden = true;
+    canvas.setAttribute('aria-hidden', 'true');
+    video.after(canvas);
+    return canvas.getContext('2d', { alpha: false });
+  });
+  const pending = [new Map(), new Map()];
+  let enabled = true;
+  let missed = 0;
+  function discardThrough(key) {
+    for (const queue of pending) {
+      for (const [index, frame] of queue) {
+        if (index > key) continue;
+        frame.close();
+        queue.delete(index);
+      }
+    }
+  }
+  function clear() {
+    missed = 0;
+    discardThrough(Infinity);
+  }
+  function fallback() {
+    enabled = false;
+    clear();
+    views.forEach(ctx => ctx?.canvas.remove());
+  }
+  videos.forEach((video, i) => {
+    video.addEventListener('seeking', clear);
+    video.addEventListener('pause', clear);
+    function capture() {
+      if (!enabled) return;
+      video.requestVideoFrameCallback(capture);
+      if (video.seeking || video.paused || video.readyState < 2) return;
+      try {
+        const frame = new VideoFrame(video);
+        const key = Math.round((frame.timestamp / 1e6 - (i ? 0 : originalStart)) / frameTime);
+        const queue = pending[i];
+        queue.get(key)?.close();
+        queue.set(key, frame);
+        if (queue.size > 3) {
+          const oldest = queue.keys().next().value;
+          queue.get(oldest).close();
+          queue.delete(oldest);
+        }
+        if (!pending[1 - i].has(key)) {
+          if (++missed > 20) fallback();
+          return;
+        }
+        missed = 0;
+        views.forEach((ctx, j) => {
+          const image = pending[j].get(key);
+          const { canvas } = ctx;
+          if (canvas.hidden) {
+            const scale = Math.min(1, canvas.parentElement.clientWidth * devicePixelRatio / image.displayWidth);
+            canvas.width = Math.round(image.displayWidth * scale);
+            canvas.height = Math.round(image.displayHeight * scale);
+            canvas.hidden = false;
+          }
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        });
+        // The faster decoder may already have supplied the next frame.
+        discardThrough(key);
+      } catch {
+        fallback();
+      }
+    }
+    video.requestVideoFrameCallback(capture);
+  });
+}
+
 function bindVideos() {
   for (const frame of all('.hero, .call')) {
     const video = one('video', frame);
@@ -133,6 +210,7 @@ function bindVideos() {
     // In both 30 fps pairs, result frame 0 matches original frame 2.
     const frameTime = 1 / 30;
     const originalStart = 2 * frameTime;
+    pairFrames(videos, frameTime, originalStart);
     let active = false;
     const stop = () => videos.forEach(video => video.pause());
     original.addEventListener('loadedmetadata', () => {
