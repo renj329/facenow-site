@@ -130,8 +130,14 @@ function bindVideos() {
     slider.oninput = () => frame.style.setProperty('--split', slider.value + '%');
     const videos = all('video', frame);
     const [original, result] = videos;
+    // In both 30 fps pairs, result frame 0 matches original frame 2.
+    const frameTime = 1 / 30;
+    const originalStart = 2 * frameTime;
     let active = false;
     const stop = () => videos.forEach(video => video.pause());
+    original.addEventListener('loadedmetadata', () => {
+      original.currentTime = originalStart;
+    });
     function playPair() {
       if (!active || videos.some(video => video.readyState < 3 || video.seeking)) return;
       videos.forEach(video => playVideo(video, pause));
@@ -148,17 +154,20 @@ function bindVideos() {
       video.addEventListener('waiting', () => {
         if (video.readyState < 3) stop();
       });
-      // The two exports can differ by a frame. Restart at the first end.
+      // Loop only the shared part of the two clips.
       video.addEventListener('ended', () => {
         if (!video.ended) return;
         stop();
-        videos.forEach(clip => clip.currentTime = 0);
+        original.currentTime = originalStart;
+        result.currentTime = 0;
       });
     }
     original.addEventListener('timeupdate', () => {
-      if (!active || original.paused || result.paused || result.seeking) return;
-      if (Math.abs(result.currentTime - original.currentTime) > .065) {
-        result.currentTime = original.currentTime;
+      if (!active || original.paused || result.paused || original.seeking || result.seeking) return;
+      const target = Math.max(0, original.currentTime - originalStart);
+      if (Math.abs(result.currentTime - target) > frameTime / 2) {
+        stop();
+        result.currentTime = target;
       }
     });
   }
